@@ -15,6 +15,8 @@ import * as productService from "../services/product.js";
 import * as saleService from "../services/sale.js";
 import * as expenseService from "../services/expense.js";
 import * as financialService from "../services/financial.js";
+import * as idempotencyService from "../services/idempotency.js";
+import { IDEMPOTENCY_OPERATIONS } from "../services/idempotency.js";
 
 const router = Router();
 
@@ -68,38 +70,66 @@ router.get("/:id", async (req, res, next) => {
 });
 
 // POST /api/businesses/:id/approve — teacher only
-router.post("/:id/approve", requireRole("TEACHER"), async (req, res, next) => {
+router.post("/:id/approve", requireRole("TEACHER", "ADMIN"), async (req, res, next) => {
   try {
     const parsed = reviewBusinessSchema.safeParse(req.body ?? {});
     if (!parsed.success) {
       return failure(res, parsed.error.issues[0]?.message ?? "Invalid request", 400);
     }
-    const business = await businessService.approveBusiness(
+    const key = idempotencyService.extractIdempotencyKey(req);
+    const requestHash = idempotencyService.hashRequest({ businessId: paramId(req), ...parsed.data });
+    const result = await idempotencyService.withIdempotency(
       req.user!.schoolId,
-      paramId(req),
       req.user!.userId,
-      parsed.data.note,
+      idempotencyService.IDEMPOTENCY_OPERATIONS.BUSINESS_APPROVE,
+      key,
+      requestHash,
+      async (tx) => {
+        const business = await businessService.approveBusinessTx(
+          tx,
+          req.user!.schoolId,
+          req.user!.role,
+          paramId(req),
+          req.user!.userId,
+          parsed.data.note,
+        );
+        return { status: 200, body: business };
+      },
     );
-    return success(res, business);
+    return res.status(result.status).json({ success: true, data: result.body });
   } catch (err) {
     next(err);
   }
 });
 
 // POST /api/businesses/:id/reject — teacher only
-router.post("/:id/reject", requireRole("TEACHER"), async (req, res, next) => {
+router.post("/:id/reject", requireRole("TEACHER", "ADMIN"), async (req, res, next) => {
   try {
     const parsed = reviewBusinessSchema.safeParse(req.body ?? {});
     if (!parsed.success) {
       return failure(res, parsed.error.issues[0]?.message ?? "Invalid request", 400);
     }
-    const business = await businessService.rejectBusiness(
+    const key = idempotencyService.extractIdempotencyKey(req);
+    const requestHash = idempotencyService.hashRequest({ businessId: paramId(req), ...parsed.data });
+    const result = await idempotencyService.withIdempotency(
       req.user!.schoolId,
-      paramId(req),
       req.user!.userId,
-      parsed.data.note,
+      idempotencyService.IDEMPOTENCY_OPERATIONS.BUSINESS_REJECT,
+      key,
+      requestHash,
+      async (tx) => {
+        const business = await businessService.rejectBusinessTx(
+          tx,
+          req.user!.schoolId,
+          req.user!.role,
+          paramId(req),
+          req.user!.userId,
+          parsed.data.note,
+        );
+        return { status: 200, body: business };
+      },
     );
-    return success(res, business);
+    return res.status(result.status).json({ success: true, data: result.body });
   } catch (err) {
     next(err);
   }
@@ -112,13 +142,26 @@ router.post("/:id/products", requireRole("STUDENT"), async (req, res, next) => {
     if (!parsed.success) {
       return failure(res, parsed.error.issues[0]?.message ?? "Invalid request", 400);
     }
-    const product = await productService.createProduct(
+    const key = idempotencyService.extractIdempotencyKey(req);
+    const requestHash = idempotencyService.hashRequest({ businessId: paramId(req), ...parsed.data });
+    const result = await idempotencyService.withIdempotency(
       req.user!.schoolId,
-      paramId(req),
       req.user!.userId,
-      parsed.data,
+      idempotencyService.IDEMPOTENCY_OPERATIONS.PRODUCT_CREATE,
+      key,
+      requestHash,
+      async (tx) => {
+        const product = await productService.createProductTx(
+          tx,
+          req.user!.schoolId,
+          paramId(req),
+          req.user!.userId,
+          parsed.data,
+        );
+        return { status: 201, body: product };
+      },
     );
-    return success(res, product, 201);
+    return res.status(result.status).json({ success: true, data: result.body });
   } catch (err) {
     next(err);
   }
@@ -146,13 +189,20 @@ router.post("/:id/sales", requireRole("STUDENT"), async (req, res, next) => {
     if (!parsed.success) {
       return failure(res, parsed.error.issues[0]?.message ?? "Invalid request", 400);
     }
-    const sale = await saleService.createSale(
+    const key = idempotencyService.extractIdempotencyKey(req);
+    const requestHash = idempotencyService.hashRequest({ businessId: paramId(req), ...parsed.data });
+    const result = await idempotencyService.withIdempotency(
       req.user!.schoolId,
-      paramId(req),
       req.user!.userId,
-      parsed.data,
+      idempotencyService.IDEMPOTENCY_OPERATIONS.SALE_CREATE,
+      key,
+      requestHash,
+      async (tx) => {
+        const sale = await saleService.createSaleTx(tx, req.user!.schoolId, paramId(req), req.user!.userId, parsed.data);
+        return { status: 201, body: sale };
+      },
     );
-    return success(res, sale, 201);
+    return res.status(result.status).json({ success: true, data: result.body });
   } catch (err) {
     next(err);
   }
@@ -180,13 +230,20 @@ router.post("/:id/expenses", requireRole("STUDENT"), async (req, res, next) => {
     if (!parsed.success) {
       return failure(res, parsed.error.issues[0]?.message ?? "Invalid request", 400);
     }
-    const expense = await expenseService.createExpense(
+    const key = idempotencyService.extractIdempotencyKey(req);
+    const requestHash = idempotencyService.hashRequest({ businessId: paramId(req), ...parsed.data });
+    const result = await idempotencyService.withIdempotency(
       req.user!.schoolId,
-      paramId(req),
       req.user!.userId,
-      parsed.data,
+      idempotencyService.IDEMPOTENCY_OPERATIONS.EXPENSE_CREATE,
+      key,
+      requestHash,
+      async (tx) => {
+        const expense = await expenseService.createExpenseTx(tx, req.user!.schoolId, paramId(req), req.user!.userId, parsed.data);
+        return { status: 201, body: expense };
+      },
     );
-    return success(res, expense, 201);
+    return res.status(result.status).json({ success: true, data: result.body });
   } catch (err) {
     next(err);
   }

@@ -1,32 +1,449 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-50: #f0fdf4;
-  --color-brand-100: #dcfce7;
-  --color-brand-500: #16a34a;
-  --color-brand-600: #15803d;
-  --color-brand-700: #166534;
-  --color-navy-700: #1e293b;
-  --color-navy-800: #1e293b;
-  --color-navy-900: #0f172a;
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* ── Brand palette (purple) ──────────────────────────────────────────── */
+  --color-brand-50:  #f4f1fb;
+  --color-brand-100: #e8e2f8;
+  --color-brand-200: #d6c6f2;
+  --color-brand-300: #bda7e7;
+  --color-brand-400: #9c84d9;
+  --color-brand-500: #7a5cd8;
+  --color-brand-600: #5f47a8;
+  --color-brand-700: #4d3988;
+  --color-brand-800: #3f2f6d;
+  --color-brand-900: #332654;
+
+  /* ── Accent palette (pink) ───────────────────────────────────────────── */
+  --color-accent-50:  #fdf4f8;
+  --color-accent-100: #fce7f3;
+  --color-accent-200: #fbcfe8;
+  --color-accent-300: #f9a8d4;
+  --color-accent-400: #f472b6;
+  --color-accent-500: #ec4899;
+  --color-accent-600: #db2777;
+  --color-accent-700: #be185d;
+  --color-accent-800: #9d174d;
+  --color-accent-900: #831843;
+
+  /* ── Sky ─────────────────────────────────────────────────────────────── */
+  --color-sky-50:  #f0f9ff;
+  --color-sky-100: #e0f2fe;
+  --color-sky-200: #bae6fd;
+  --color-sky-300: #7dd3fc;
+  --color-sky-400: #38bdf8;
+  --color-sky-500: #0ea5e9;
+  --color-sky-600: #0284c7;
+  --color-sky-700: #0369a1;
+
+  /* ── Success ─────────────────────────────────────────────────────────── */
+  --color-success-50:  #f0fdf4;
+  --color-success-100: #dcfce7;
+  --color-success-200: #bbf7d0;
+  --color-success-500: #22c55e;
+  --color-success-600: #16a34a;
+  --color-success-700: #15803d;
+  --color-success-900: #14532d;
+
+  /* ── Warning ─────────────────────────────────────────────────────────── */
+  --color-warning-50:  #fffbeb;
+  --color-warning-100: #fef3c7;
+  --color-warning-200: #fde68a;
+  --color-warning-500: #f59e0b;
+  --color-warning-600: #d97706;
+  --color-warning-700: #b45309;
+
+  /* ── Danger ──────────────────────────────────────────────────────────── */
+  --color-danger-50:  #fef2f2;
+  --color-danger-100: #fee2e2;
+  --color-danger-200: #fecaca;
+  --color-danger-500: #ef4444;
+  --color-danger-600: #dc2626;
+  --color-danger-700: #b91c1c;
+
+  /* ── Semantic surfaces (light defaults) ──────────────────────────────── */
+  --color-bg:          #f3f0f8;
+  --color-surface:     #ffffff;
+  --color-surface-50:  #fafafa;
+  --color-surface-100: #f5f5f5;
+  --color-surface-200: #eaeaec;
+  --color-surface-300: #d9d9dd;
+  --color-surface-400: #b9b9be;
+  --color-surface-500: #737373;
+  --color-surface-600: #525252;
+  --color-surface-700: #404040;
+  --color-surface-800: #262626;
+  --color-surface-900: #171717;
+
+  /* ── Borders ─────────────────────────────────────────────────────────── */
+  --color-border-light:  #e8e6ee;
+  --color-border-medium: #d9d7e0;
+  --color-border-focus:  #5f47a8;
+
+  /* ── Text ────────────────────────────────────────────────────────────── */
+  --color-text-primary:   #1a1824;
+  --color-text-secondary: #4a4658;
+  --color-text-muted:     #7a7488;
+  --color-text-inverse:   #ffffff;
+
+  /* ── Typography ──────────────────────────────────────────────────────── */
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+               Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", "Courier New", monospace;
+
+  --text-page-title:    26px;
+  --text-section-heading: 18px;
+  --text-card-heading:  14px;
+  --text-body:          14px;
+  --text-secondary:     12px;
+  --text-table:         13px;
+  --text-metric:        28px;
+
+  --font-weight-regular:   400;
+  --font-weight-medium:    500;
+  --font-weight-semibold:  600;
+  --font-weight-bold:      700;
+
+  /* ── Shadows (restrained, light defaults) ────────────────────────────── */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.03);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.04);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.05);
+
+  /* ── Radius ──────────────────────────────────────────────────────────── */
+  --radius-sm:   0.375rem;
+  --radius-md:   0.5rem;
+  --radius-lg:   0.75rem;
+  --radius-xl:   1rem;
+  --radius-2xl:  1.5rem;
+  --radius-full: 9999px;
+
+  /* ── Motion scale ────────────────────────────────────────────────────── */
+  --duration-instant: 80ms;
+  --duration-fast:    150ms;
+  --duration-base:    220ms;
+  --duration-slow:    350ms;
+  --duration-reveal:  520ms;
+  --ease-out:         cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out:      cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring:      cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Keep legacy names for existing callers */
+  --transition-fast:   150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-base:   220ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow:   350ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-liquid: 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ── Glassmorphism (selective use: Login card, sidebar footer) ───────── */
+  --glass-bg:           rgba(255, 255, 255, 0.78);
+  --glass-border:       rgba(217, 215, 224, 0.45);
+  --glass-shadow:       0 2px 12px -2px rgb(0 0 0 / 0.04), 0 1px 3px -1px rgb(0 0 0 / 0.02);
+  --glass-blur:         blur(12px);
+
+  --glass-strong-bg:     rgba(255, 255, 255, 0.92);
+  --glass-strong-border: rgba(217, 215, 224, 0.6);
+  --glass-strong-shadow: 0 4px 20px -4px rgb(0 0 0 / 0.05), 0 2px 6px -2px rgb(0 0 0 / 0.03);
+  --glass-strong-blur:   blur(16px);
+
+  /* ── Layout ──────────────────────────────────────────────────────────── */
+  --sidebar-width:           248px;
+  --sidebar-width-collapsed:  80px;
+  --topbar-height:            52px;
+  --nav-item-height:          40px;
+  --content-padding:          28px;
+  --card-padding:             20px;
+  --section-gap:              20px;
+  --control-height:           40px;
+  --control-height-lg:        44px;
 }
 
+/* ============================================================
+   Sidebar background token
+   ============================================================ */
+:root {
+  --sidebar-bg: #4b3993;
+}
+
+/* ============================================================
+   Dark theme semantic overrides
+   Only semantic tokens are changed; brand/success/danger/warning
+   palette remains constant between themes.
+   ============================================================ */
+[data-theme="dark"] {
+  /* Surfaces */
+  --color-bg:          #0f0e13;
+  --color-surface:     #1a1824;
+  --color-surface-50:  #1e1b2a;
+  --color-surface-100: #252233;
+  --color-surface-200: #2e2a3d;
+  --color-surface-300: #3a3550;
+  --color-surface-400: #514b68;
+  --color-surface-500: #7a7390;
+  --color-surface-600: #9e98b4;
+  --color-surface-700: #c4bdd8;
+  --color-surface-800: #ddd8ec;
+  --color-surface-900: #f0ecf8;
+
+  /* Borders */
+  --color-border-light:  #2a2638;
+  --color-border-medium: #332f42;
+  --color-border-focus:  #7a5cd8;
+
+  /* Text */
+  --color-text-primary:   #f0ecf8;
+  --color-text-secondary: #c4bdd8;
+  --color-text-muted:     #8a8299;
+  --color-text-inverse:   #0f0e13;
+
+  /* Glass */
+  --glass-bg:           rgba(26, 24, 36, 0.82);
+  --glass-border:       rgba(60, 55, 80, 0.5);
+  --glass-shadow:       0 2px 12px -2px rgb(0 0 0 / 0.3), 0 1px 3px -1px rgb(0 0 0 / 0.2);
+  --glass-strong-bg:    rgba(30, 27, 42, 0.92);
+  --glass-strong-border: rgba(70, 65, 95, 0.6);
+
+  /* Shadows (heavier to read against dark surfaces) */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.2);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.3), 0 1px 2px -1px rgb(0 0 0 / 0.25);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.25);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.4);
+
+  /* Sidebar slightly deeper in dark mode */
+  --sidebar-bg: #3d2f80;
+}
+
+/* Dark mode scrollbar */
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: var(--color-surface-300);
+}
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--color-surface-400);
+}
+
+/* ── Status surface tints ──────────────────────────────────────────────────
+   These utilities ensure status pills, banners, and icon backgrounds
+   read clearly in both light and dark themes.  Light mode uses the
+   lightest tint; dark mode uses a slightly more opaque tint against
+   the deep charcoal surface.
+   ─────────────────────────────────────────────────────────────────────── */
+.status-bg-success { background-color: var(--color-success-50); }
+.status-bg-warning { background-color: var(--color-warning-50); }
+.status-bg-danger  { background-color: var(--color-danger-50);  }
+.status-bg-brand   { background-color: var(--color-brand-50);   }
+.status-bg-sky     { background-color: var(--color-sky-50);     }
+.status-bg-muted   { background-color: var(--color-surface-100);}
+
+[data-theme="dark"] .status-bg-success { background-color: rgb(22 163 74 / 0.15); }
+[data-theme="dark"] .status-bg-warning { background-color: rgb(217 119 6 / 0.15); }
+[data-theme="dark"] .status-bg-danger  { background-color: rgb(220 38 38 / 0.15); }
+[data-theme="dark"] .status-bg-brand   { background-color: rgb(95 71 168 / 0.2);  }
+[data-theme="dark"] .status-bg-sky     { background-color: rgb(2 132 199 / 0.15); }
+[data-theme="dark"] .status-bg-muted   { background-color: var(--color-surface-200); }
+
+/* ============================================================
+   Base reset + font
+   ============================================================ */
 html, body, #root {
   margin: 0;
   padding: 0;
   min-height: 100vh;
   font-family: var(--font-sans);
-  background: #f8fafc;
-  color: #1e293b;
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 * {
   box-sizing: border-box;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 8px; }
+/* ============================================================
+   Theme-transition layer
+   Applied ONLY during the circular-reveal animation via JS.
+   We do NOT put a blanket transition on * — that would
+   interfere with component animations and cause lag.
+   Instead we selectively transition surface-aware properties
+   on elements that hold background / border / color values.
+   ============================================================ */
+.theme-transitioning,
+.theme-transitioning *:not([style*="clip-path"]):not(#yt-wave) {
+  transition:
+    background-color var(--duration-base) var(--ease-in-out),
+    color            var(--duration-base) var(--ease-in-out),
+    border-color     var(--duration-fast) var(--ease-in-out),
+    fill             var(--duration-base) var(--ease-in-out),
+    stroke           var(--duration-base) var(--ease-in-out) !important;
+}
+
+/* Wave overlay element */
+#yt-wave {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  /* clip-path and background set by JS */
+}
+
+/* ============================================================
+   Scrollbar
+   ============================================================ */
+::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface-300);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-surface-400);
+}
+
+/* ============================================================
+   Focus ring
+   ============================================================ */
+:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  #yt-wave { display: none !important; }
+}
+
+/* ============================================================
+   Typography utilities
+   ============================================================ */
+.text-page-title {
+  font-size: var(--text-page-title);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+  line-height: 1.25;
+}
+.text-section-heading {
+  font-size: var(--text-section-heading);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  line-height: 1.3;
+}
+.text-card-heading {
+  font-size: var(--text-card-heading);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+.text-body    { font-size: var(--text-body);      color: var(--color-text-secondary); }
+.text-secondary { font-size: var(--text-secondary); color: var(--color-text-muted); }
+.text-table   { font-size: var(--text-table);     color: var(--color-text-secondary); }
+
+.text-metric {
+  font-size: var(--text-metric);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+  color: var(--color-text-primary);
+  line-height: 1;
+}
+.text-metric-sm {
+  font-size: 20px;
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+  color: var(--color-text-primary);
+  line-height: 1;
+}
+.font-tabular {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
+
+/* ============================================================
+   Component height standards
+   ============================================================ */
+.h-control    { height: var(--control-height); }
+.h-control-lg { height: var(--control-height-lg); }
+
+/* ============================================================
+   Glassmorphism (Login card and sidebar footer ONLY)
+   ============================================================ */
+.glass {
+  background:          var(--glass-bg);
+  backdrop-filter:     var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid   var(--glass-border);
+  box-shadow:          var(--glass-shadow);
+}
+.glass-strong {
+  background:          var(--glass-strong-bg);
+  backdrop-filter:     var(--glass-strong-blur, blur(16px));
+  -webkit-backdrop-filter: var(--glass-strong-blur, blur(16px));
+  border: 1px solid   var(--glass-strong-border);
+  box-shadow:          var(--glass-strong-shadow);
+}
+
+/* ============================================================
+   Table density helpers
+   ============================================================ */
+.table-compact  th, .table-compact  td { padding: 6px 10px; }
+.table-comfortable th, .table-comfortable td { padding: 8px 12px; }
+.table-compact th, .table-comfortable th {
+  font-size: var(--text-secondary);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-border-light);
+}
+.table-compact td, .table-comfortable td {
+  font-size: var(--text-table);
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+/* ============================================================
+   Section spacing
+   ============================================================ */
+.section-gap       { gap: var(--section-gap); }
+.section-y > * + * { margin-top: var(--section-gap); }
+
+/* ============================================================
+   Sidebar width helpers
+   ============================================================ */
+.sidebar-width           { width: var(--sidebar-width); }
+.sidebar-width-collapsed { width: var(--sidebar-width-collapsed); }
+
+/* ============================================================
+   Skeleton shimmer keyframe
+   ============================================================ */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-200) 25%,
+    var(--color-surface-100) 50%,
+    var(--color-surface-200) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+/* ============================================================
+   Nav active-indicator animation (sidebar)
+   ============================================================ */
+@keyframes navPop {
+  0%   { transform: scaleY(0.6); opacity: 0; }
+  60%  { transform: scaleY(1.1); opacity: 1; }
+  100% { transform: scaleY(1); }
+}
+.nav-active-enter { animation: navPop 220ms var(--ease-spring) forwards; }

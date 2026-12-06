@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../lib/auth.tsx";
-import { Button, Input } from "../components/ui.tsx";
+import { useAuth } from "../lib/useAuth.ts";
+import { Button, Input, Card } from "../components/ui.tsx";
 
 export default function Login() {
   const { login, user } = useAuth();
@@ -13,7 +13,7 @@ export default function Login() {
 
   useEffect(() => {
     if (user) {
-      navigate(user.role === "TEACHER" ? "/teacher" : "/student");
+      navigate(user.role === "ADMIN" ? "/admin" : user.role === "TEACHER" ? "/teacher" : "/student");
     }
   }, [user, navigate]);
 
@@ -23,7 +23,7 @@ export default function Login() {
     setLoading(true);
     try {
       const u = await login(username, password);
-      navigate(u.role === "TEACHER" ? "/teacher" : "/student");
+      navigate(u.role === "ADMIN" ? "/admin" : u.role === "TEACHER" ? "/teacher" : "/student");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
     } finally {
@@ -31,23 +31,23 @@ export default function Login() {
     }
   };
 
+  const isDev = import.meta.env.DEV;
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+    <div className="flex min-h-screen items-center justify-center bg-bg px-4 py-12">
       <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand-600 text-white text-2xl font-bold">
+        <div className="text-center mb-10">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-600 text-white text-3xl font-bold shadow-sm">
             Y
           </div>
-          <h1 className="mt-4 text-2xl font-bold text-slate-800">YouthBiz</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            School Entrepreneurship Platform
-          </p>
+          <h1 className="mt-6 text-page-title tracking-tight text-text-primary">YouthBiz</h1>
+          <p className="mt-1.5 text-secondary">School Entrepreneurship Platform</p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-          <h2 className="mb-6 text-lg font-semibold text-slate-800">Sign in</h2>
+        <Card className="glass-strong rounded-2xl p-6 md:p-8">
+          <h2 className="mb-6 text-lg font-semibold text-text-primary">Sign in</h2>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <Input
               label="Username"
               value={username}
@@ -66,22 +66,24 @@ export default function Login() {
             />
 
             {error && (
-              <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-2.5 text-sm text-red-700">
+              <div className="rounded-lg bg-danger-50 border border-danger-200 px-4 py-3 text-sm text-danger-700" role="alert">
                 {error}
               </div>
             )}
 
             <Button type="submit" disabled={loading} className="w-full">
-              {loading ? "Signing in..." : "Sign in"}
+              {loading ? "Signing in…" : "Sign in"}
             </Button>
           </form>
 
-          <div className="mt-6 border-t border-slate-100 pt-4">
-            <p className="text-xs text-slate-400">
-              <strong>Demo:</strong> teacher / teacher123 or student1 / student123
-            </p>
-          </div>
-        </div>
+          {isDev && (
+            <div className="mt-8 border-t border-border-light pt-6">
+              <p className="text-[11px] text-text-muted">
+                <strong className="text-text-secondary">Demo:</strong> admin / admin123, teacher / teacher123 or student1 / student123
+              </p>
+            </div>
+          )}
+        </Card>
       </div>
     </div>
   );

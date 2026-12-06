@@ -12,3 +12,6 @@ export * from "./schemas/inventory.js";
 
 // Finance
 export * from "./schemas/finance.js";
+
+// Institutional readiness
+export * from "./schemas/institutional.js";

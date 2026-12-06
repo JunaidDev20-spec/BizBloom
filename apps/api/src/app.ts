@@ -10,6 +10,11 @@ import productRoutes from "./routes/products.js";
 import teacherRoutes from "./routes/teacher.js";
 import saleRoutes from "./routes/sales.js";
 import expenseRoutes from "./routes/expenses.js";
+import reversalRequestRoutes from "./routes/reversal-requests.js";
+import adminRoutes from "./routes/admin.js";
+import programRoutes from "./routes/programs.js";
+import businessPlanRoutes from "./routes/business-plans.js";
+import consentRoutes from "./routes/consent.js";
 import { failure } from "./lib/api-response.js";
 import { HttpError } from "./lib/errors.js";
 
@@ -39,6 +44,11 @@ app.use("/api/products", productRoutes);
 app.use("/api/teacher", teacherRoutes);
 app.use("/api/sales", saleRoutes);
 app.use("/api/expenses", expenseRoutes);
+app.use("/api/reversal-requests", reversalRequestRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/programs", programRoutes);
+app.use("/api/business-plans", businessPlanRoutes);
+app.use("/api/consent", consentRoutes);
 
 // 404 handler
 app.use((_req, res) => {

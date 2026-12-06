@@ -12,8 +12,48 @@ datasource db {
 // ============================================================
 
 enum UserRole {
+  ADMIN
   TEACHER
   STUDENT
+}
+
+enum AcademicYearStatus {
+  UPCOMING
+  ACTIVE
+  COMPLETED
+}
+
+enum EnterpriseProgramStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+  ARCHIVED
+}
+
+enum ProgramEnrollmentStatus {
+  ACTIVE
+  WITHDRAWN
+  COMPLETED
+}
+
+enum BusinessPlanStatus {
+  DRAFT
+  SUBMITTED
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+}
+
+enum GuardianConsentStatus {
+  RECORDED
+  VERIFIED
+  WITHDRAWN
+}
+
+enum GuardianConsentEventType {
+  RECORDED
+  VERIFIED
+  WITHDRAWN
 }
 
 enum UserStatus {
@@ -77,6 +117,13 @@ enum AuditAction {
   REVERSE
 }
 
+enum ReversalRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXECUTED
+}
+
 // ============================================================
 // SCHOOL
 // ============================================================
@@ -88,19 +135,29 @@ model School {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  users                User[]
-  cohorts              Cohort[]
-  teams                Team[]
-  invitations          StudentInvitation[]
-  teamMembers          TeamMember[]
-  businesses           Business[]
-  businessStatusEvents BusinessStatusEvent[]
-  products             Product[]
-  inventoryMovements   InventoryMovement[]
-  inventoryBalances    InventoryBalance[]
-  sales                Sale[]
-  expenses             Expense[]
-  auditLogs            AuditLog[]
+  users                     User[]
+  cohorts                   Cohort[]
+  teams                     Team[]
+  invitations               StudentInvitation[]
+  teamMembers               TeamMember[]
+  businesses                Business[]
+  businessStatusEvents      BusinessStatusEvent[]
+  products                  Product[]
+  inventoryMovements        InventoryMovement[]
+  inventoryBalances         InventoryBalance[]
+  sales                     Sale[]
+  expenses                  Expense[]
+  auditLogs                 AuditLog[]
+  idempotencyKeys           IdempotencyKey[]
+  reversalRequests          ReversalRequest[]
+  academicYears             AcademicYear[]
+  enterprisePrograms        EnterpriseProgram[]
+  programInvitations        ProgramInvitation[]
+  businessPlans             BusinessPlan[]
+  guardianConsents          GuardianConsent[]
+  guardianConsentEvents     GuardianConsentEvent[]
+  teacherProgramAssignments TeacherProgramAssignment[]
+  programEnrollments        ProgramEnrollment[]
 }
 
 // ============================================================
@@ -121,14 +178,30 @@ model User {
 
   school School @relation(fields: [schoolId], references: [id])
 
-  invitationsCreated          StudentInvitation[]
-  teamMemberships             TeamMember[]
-  businessStatusEventsCreated BusinessStatusEvent[]
-  inventoryMovementsCreated   InventoryMovement[]
-  salesCreated                Sale[]
-  salesReversed               Sale[]                @relation("SaleReversedBy")
-  expensesCreated             Expense[]
-  auditLogs                   AuditLog[]
+  invitationsCreated               StudentInvitation[]
+  teamMemberships                  TeamMember[]
+  businessStatusEventsCreated      BusinessStatusEvent[]
+  inventoryMovementsCreated        InventoryMovement[]
+  salesCreated                     Sale[]
+  salesReversed                    Sale[]                     @relation("SaleReversedBy")
+  expensesCreated                  Expense[]
+  auditLogs                        AuditLog[]
+  idempotencyKeys                  IdempotencyKey[]
+  reversalRequestsRequested        ReversalRequest[]          @relation("ReversalRequestedBy")
+  reversalRequestsReviewed         ReversalRequest[]          @relation("ReversalReviewedBy")
+  teacherProgramAssignments        TeacherProgramAssignment[]
+  teacherProgramAssignmentsCreated TeacherProgramAssignment[] @relation("TeacherProgramAssignedBy")
+  enrollmentsManaged               ProgramEnrollment[]        @relation("ProgramEnrollmentManagedBy")
+  enrollmentsWithdrawn             ProgramEnrollment[]        @relation("ProgramEnrollmentWithdrawnBy")
+  programEnrollments               ProgramEnrollment[]
+  programInvitationsCreated        ProgramInvitation[]
+  businessPlans                    BusinessPlan[]
+  businessPlansReviewed            BusinessPlan[]             @relation("BusinessPlanReviewedBy")
+  guardianConsents                 GuardianConsent[]
+  consentsRecorded                 GuardianConsent[]          @relation("GuardianConsentRecordedBy")
+  consentsVerified                 GuardianConsent[]          @relation("GuardianConsentVerifiedBy")
+  consentsWithdrawn                GuardianConsent[]          @relation("GuardianConsentWithdrawnBy")
+  guardianConsentEvents            GuardianConsentEvent[]
 
   @@unique([schoolId, username])
   @@unique([id, schoolId])
@@ -154,7 +227,7 @@ model StudentInvitation {
   school    School @relation(fields: [schoolId], references: [id])
   createdBy User   @relation(fields: [createdById, schoolId], references: [id, schoolId])
   cohort    Cohort @relation(fields: [cohortId, schoolId], references: [id, schoolId])
-  team      Team?   @relation(fields: [teamId, schoolId], references: [id, schoolId])
+  team      Team?  @relation(fields: [teamId, schoolId], references: [id, schoolId])
 
   @@index([schoolId])
   @@index([expiresAt])
@@ -175,6 +248,7 @@ model Cohort {
   school      School              @relation(fields: [schoolId], references: [id])
   teams       Team[]
   invitations StudentInvitation[]
+  programInvitations ProgramInvitation[]
   members     TeamMember[]
 
   @@unique([schoolId, name])
@@ -193,11 +267,12 @@ model Team {
   name      String
   createdAt DateTime @default(now())
 
-  school     School       @relation(fields: [schoolId], references: [id])
-  cohort     Cohort       @relation(fields: [cohortId, schoolId], references: [id, schoolId])
-  members    TeamMember[]
-  businesses Business[]
+  school      School              @relation(fields: [schoolId], references: [id])
+  cohort      Cohort              @relation(fields: [cohortId, schoolId], references: [id, schoolId])
+  members     TeamMember[]
+  businesses  Business[]
   invitations StudentInvitation[]
+  programInvitations ProgramInvitation[]
 
   @@unique([cohortId, name])
   @@unique([id, schoolId])
@@ -241,11 +316,17 @@ model Business {
   description String?
   status      BusinessStatus @default(PENDING)
 
+  academicYearId      String? @db.Uuid
+  enterpriseProgramId String? @db.Uuid
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  school School @relation(fields: [schoolId], references: [id])
-  team   Team   @relation(fields: [teamId, schoolId], references: [id, schoolId])
+  school            School             @relation(fields: [schoolId], references: [id])
+  team              Team               @relation(fields: [teamId, schoolId], references: [id, schoolId])
+  academicYear      AcademicYear?      @relation(fields: [academicYearId, schoolId], references: [id, schoolId], onDelete: SetNull)
+  enterpriseProgram EnterpriseProgram? @relation(fields: [enterpriseProgramId, schoolId], references: [id, schoolId], onDelete: SetNull)
+  businessPlan      BusinessPlan?
 
   statusEvents       BusinessStatusEvent[]
   products           Product[]
@@ -253,6 +334,7 @@ model Business {
   inventoryBalances  InventoryBalance[]
   sales              Sale[]
   expenses           Expense[]
+  reversalRequests   ReversalRequest[]
 
   @@unique([id, schoolId])
   // One business per team for the MVP: a team may not register two concurrent
@@ -261,6 +343,7 @@ model Business {
   @@unique([teamId])
   @@index([schoolId, status])
   @@index([teamId])
+  @@index([schoolId, academicYearId, enterpriseProgramId])
 }
 
 // ============================================================
@@ -437,9 +520,11 @@ model Sale {
 
   reversedBy User? @relation("SaleReversedBy", fields: [reversedById, schoolId], references: [id, schoolId])
 
-  items SaleItem[]
+  items            SaleItem[]
+  reversalRequests ReversalRequest[] @relation("ReversalRequestSale")
 
   @@unique([id, businessId, schoolId])
+  @@unique([id, schoolId])
   @@index([schoolId, businessId, soldAt])
   @@index([soldById])
 }
@@ -525,7 +610,11 @@ model Expense {
   reversalOf Expense? @relation("ExpenseReversal", fields: [reversalOfId, businessId, schoolId], references: [id, businessId, schoolId])
   reversedBy Expense? @relation("ExpenseReversal")
 
+  reversalRequests ReversalRequest[] @relation("ReversalRequestExpense")
+  reversalRequest  ReversalRequest?  @relation("ReversalRequestResultExpense")
+
   @@unique([id, businessId, schoolId])
+  @@unique([id, schoolId])
   @@unique([reversalOfId, businessId, schoolId])
   @@index([schoolId, businessId, incurredAt])
   @@index([createdById])
@@ -555,4 +644,323 @@ model AuditLog {
   @@index([schoolId, createdAt])
   @@index([entityType, entityId])
   @@index([actorId])
+}
+
+// ============================================================
+// REVERSAL APPROVAL REQUESTS
+// ============================================================
+
+model ReversalRequest {
+  id         String  @id @default(uuid()) @db.Uuid
+  schoolId   String  @db.Uuid
+  businessId String  @db.Uuid
+  saleId     String? @db.Uuid
+  expenseId  String? @db.Uuid
+
+  requestedById String  @db.Uuid
+  reviewedById  String? @db.Uuid
+
+  reason          String
+  status          ReversalRequestStatus @default(PENDING)
+  requestedAt     DateTime              @default(now())
+  decidedAt       DateTime?
+  executedAt      DateTime?
+  rejectionReason String?
+
+  // For expense reversals, this is the separate reversal Expense record
+  // created when the approved request is executed.
+  reversalExpenseId String? @db.Uuid
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school          School   @relation(fields: [schoolId], references: [id])
+  business        Business @relation(fields: [businessId, schoolId], references: [id, schoolId])
+  sale            Sale?    @relation("ReversalRequestSale", fields: [saleId, schoolId], references: [id, schoolId])
+  expense         Expense? @relation("ReversalRequestExpense", fields: [expenseId, schoolId], references: [id, schoolId])
+  reversalExpense Expense? @relation("ReversalRequestResultExpense", fields: [reversalExpenseId, schoolId], references: [id, schoolId])
+  requestedBy     User     @relation("ReversalRequestedBy", fields: [requestedById, schoolId], references: [id, schoolId])
+  reviewedBy      User?    @relation("ReversalReviewedBy", fields: [reviewedById, schoolId], references: [id, schoolId])
+
+  // Active requests (PENDING or APPROVED) are kept unique per original
+  // transaction by partial unique indexes in the migration.  REJECTED and
+  // EXECUTED rows are historical and may coexist with newer requests.
+  @@unique([reversalExpenseId, schoolId])
+  @@index([schoolId, status, requestedAt])
+}
+
+// ============================================================
+// ACADEMIC YEARS
+// ============================================================
+
+model AcademicYear {
+  id        String             @id @default(uuid()) @db.Uuid
+  schoolId  String             @db.Uuid
+  name      String
+  startDate DateTime
+  endDate   DateTime
+  status    AcademicYearStatus @default(UPCOMING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school     School              @relation(fields: [schoolId], references: [id])
+  programs   EnterpriseProgram[]
+  businesses Business[]
+
+  @@unique([schoolId, name])
+  @@unique([id, schoolId])
+  @@index([schoolId, status])
+}
+
+// ============================================================
+// ENTERPRISE PROGRAMS
+// ============================================================
+
+model EnterpriseProgram {
+  id                     String                  @id @default(uuid()) @db.Uuid
+  schoolId               String                  @db.Uuid
+  academicYearId         String                  @db.Uuid
+  name                   String
+  description            String?
+  startDate              DateTime
+  endDate                DateTime
+  status                 EnterpriseProgramStatus @default(DRAFT)
+  participationRules     String?
+  schoolPolicy           String?
+  requireGuardianConsent Boolean                 @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school             School                     @relation(fields: [schoolId], references: [id])
+  academicYear       AcademicYear               @relation(fields: [academicYearId, schoolId], references: [id, schoolId])
+  teacherAssignments TeacherProgramAssignment[]
+  enrollments        ProgramEnrollment[]
+  invitations        ProgramInvitation[]
+  businessPlans      BusinessPlan[]
+  guardianConsents   GuardianConsent[]
+  businesses         Business[]
+
+  @@unique([schoolId, academicYearId, name])
+  @@unique([id, schoolId])
+  @@index([schoolId, status])
+  @@index([academicYearId])
+}
+
+// ============================================================
+// TEACHER PROGRAM ASSIGNMENTS
+// ============================================================
+
+model TeacherProgramAssignment {
+  id           String   @id @default(uuid()) @db.Uuid
+  schoolId     String   @db.Uuid
+  programId    String   @db.Uuid
+  teacherId    String   @db.Uuid
+  assignedById String   @db.Uuid
+  createdAt    DateTime @default(now())
+
+  school     School            @relation(fields: [schoolId], references: [id])
+  program    EnterpriseProgram @relation(fields: [programId, schoolId], references: [id, schoolId])
+  teacher    User              @relation(fields: [teacherId, schoolId], references: [id, schoolId])
+  assignedBy User              @relation("TeacherProgramAssignedBy", fields: [assignedById, schoolId], references: [id, schoolId])
+
+  @@unique([programId, teacherId])
+  @@unique([id, schoolId])
+  @@index([schoolId, teacherId])
+  @@index([programId])
+}
+
+// ============================================================
+// PROGRAM ENROLLMENTS
+// ============================================================
+
+model ProgramEnrollment {
+  id            String                  @id @default(uuid()) @db.Uuid
+  schoolId      String                  @db.Uuid
+  programId     String                  @db.Uuid
+  studentId     String                  @db.Uuid
+  status        ProgramEnrollmentStatus @default(ACTIVE)
+  enrolledById  String                  @db.Uuid
+  enrolledAt    DateTime                @default(now())
+  withdrawnAt   DateTime?
+  withdrawnById String?                 @db.Uuid
+  completedAt   DateTime?
+
+  school      School            @relation(fields: [schoolId], references: [id])
+  program     EnterpriseProgram @relation(fields: [programId, schoolId], references: [id, schoolId])
+  student     User              @relation(fields: [studentId, schoolId], references: [id, schoolId])
+  enrolledBy  User              @relation("ProgramEnrollmentManagedBy", fields: [enrolledById, schoolId], references: [id, schoolId])
+  withdrawnBy User?             @relation("ProgramEnrollmentWithdrawnBy", fields: [withdrawnById, schoolId], references: [id, schoolId])
+
+  @@unique([id, schoolId])
+  @@index([schoolId, programId, status])
+  @@index([programId, studentId])
+  @@index([studentId])
+}
+
+// ============================================================
+// PROGRAM INVITATIONS
+// ============================================================
+
+model ProgramInvitation {
+  id          String    @id @default(uuid()) @db.Uuid
+  schoolId    String    @db.Uuid
+  programId   String    @db.Uuid
+  cohortId    String    @db.Uuid
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  redeemedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  createdById String    @db.Uuid
+  teamId      String?   @db.Uuid
+
+  school    School            @relation(fields: [schoolId], references: [id])
+  program   EnterpriseProgram @relation(fields: [programId, schoolId], references: [id, schoolId])
+  cohort    Cohort            @relation(fields: [cohortId, schoolId], references: [id, schoolId])
+  createdBy User              @relation(fields: [createdById, schoolId], references: [id, schoolId])
+  team      Team?             @relation(fields: [teamId, schoolId], references: [id, schoolId])
+
+  // A program invitation establishes school, program, academic year (via the
+  // program) and cohort/team context.  Teams from another school, cohort or
+  // academic year are rejected in the service layer.
+  @@unique([id, schoolId])
+  @@index([schoolId, programId])
+  @@index([schoolId, cohortId])
+  @@index([expiresAt])
+}
+
+// ============================================================
+// BUSINESS PLANS
+// ============================================================
+
+model BusinessPlan {
+  id         String  @id @default(uuid()) @db.Uuid
+  schoolId   String  @db.Uuid
+  programId  String  @db.Uuid
+  studentId  String  @db.Uuid
+  businessId String? @db.Uuid
+
+  name                      String
+  description               String?
+  productOrService          String
+  targetCustomers           String
+  problemNeed               String
+  valueProposition          String
+  estimatedInvestmentPaise  Int?
+  expectedSellingPricePaise Int?
+  estimatedCostPaise        Int?
+  expectedRevenuePaise      Int?
+  objectives                String
+  teamResponsibilities      String
+
+  status       BusinessPlanStatus @default(DRAFT)
+  submittedAt  DateTime?
+  reviewedById String?            @db.Uuid
+  reviewedAt   DateTime?
+  feedback     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school     School            @relation(fields: [schoolId], references: [id])
+  program    EnterpriseProgram @relation(fields: [programId, schoolId], references: [id, schoolId])
+  student    User              @relation(fields: [studentId, schoolId], references: [id, schoolId])
+  business   Business?         @relation(fields: [businessId, schoolId], references: [id, schoolId], onDelete: SetNull)
+  reviewedBy User?             @relation("BusinessPlanReviewedBy", fields: [reviewedById, schoolId], references: [id, schoolId])
+
+  @@unique([programId, studentId])
+  @@unique([id, schoolId])
+  @@unique([businessId, schoolId])
+  @@index([schoolId, status])
+  @@index([schoolId, programId])
+}
+
+// ============================================================
+// GUARDIAN CONSENT
+// ============================================================
+
+model GuardianConsent {
+  id        String @id @default(uuid()) @db.Uuid
+  schoolId  String @db.Uuid
+  programId String @db.Uuid
+  studentId String @db.Uuid
+
+  status             GuardianConsentStatus @default(RECORDED)
+  purpose            String
+  policyVersion      String
+  recordedAt         DateTime              @default(now())
+  recordedById       String                @db.Uuid
+  verifiedAt         DateTime?
+  verifiedById       String?               @db.Uuid
+  verificationMethod String?
+  verificationEvidence String?
+  withdrawnAt        DateTime?
+  withdrawnById      String?               @db.Uuid
+  withdrawalReason   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school      School                 @relation(fields: [schoolId], references: [id])
+  program     EnterpriseProgram      @relation(fields: [programId, schoolId], references: [id, schoolId])
+  student     User                   @relation(fields: [studentId, schoolId], references: [id, schoolId])
+  recordedBy  User                   @relation("GuardianConsentRecordedBy", fields: [recordedById, schoolId], references: [id, schoolId])
+  verifiedBy  User?                  @relation("GuardianConsentVerifiedBy", fields: [verifiedById, schoolId], references: [id, schoolId])
+  withdrawnBy User?                  @relation("GuardianConsentWithdrawnBy", fields: [withdrawnById, schoolId], references: [id, schoolId])
+  events      GuardianConsentEvent[]
+
+  // One current (non-withdrawn) consent per student and program is enforced by
+  // the partial unique index GuardianConsent_one_current_per_program_student
+  // in the consent-renewal migration. Historical withdrawn rows are preserved
+  // and do not block a new consent cycle.
+  @@unique([id, schoolId])
+  @@index([schoolId, programId, status])
+  @@index([studentId])
+  @@index([programId, studentId])
+}
+
+model GuardianConsentEvent {
+  id         String                   @id @default(uuid()) @db.Uuid
+  schoolId   String                   @db.Uuid
+  consentId  String                   @db.Uuid
+  event      GuardianConsentEventType
+  actorId    String                   @db.Uuid
+  occurredAt DateTime                 @default(now())
+  note       String?
+  metadata   Json?
+
+  school  School          @relation(fields: [schoolId], references: [id])
+  consent GuardianConsent @relation(fields: [consentId, schoolId], references: [id, schoolId])
+  actor   User            @relation(fields: [actorId, schoolId], references: [id, schoolId])
+
+  @@unique([id, schoolId])
+  @@index([schoolId, consentId, occurredAt])
+}
+
+enum IdempotencyStatus {
+  PROCESSING
+  COMPLETED
+  EXPIRED
+}
+
+model IdempotencyKey {
+  id             String            @id @default(uuid()) @db.Uuid
+  schoolId       String            @db.Uuid
+  userId         String            @db.Uuid
+  operation      String
+  key            String
+  requestHash    String
+  status         IdempotencyStatus @default(PROCESSING)
+  responseStatus Int?
+  responseBody   Json?
+  createdAt      DateTime          @default(now())
+  expiresAt      DateTime
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId, schoolId], references: [id, schoolId], onDelete: Cascade)
+
+  @@unique([schoolId, userId, operation, key])
+  @@index([expiresAt])
+  @@index([schoolId, userId, operation])
 }

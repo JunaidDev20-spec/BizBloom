@@ -131,7 +131,14 @@ router.post("/register-student", async (req, res, next) => {
       username: result.user.username,
     });
 
-    return success(res, { token, user: result.user }, 201);
+    return success(res, {
+      token,
+      user: result.user,
+      schoolId: result.schoolId,
+      cohortId: result.cohortId ?? null,
+      teamId: result.teamId ?? null,
+      programId: result.programId ?? null,
+    }, 201);
   } catch (err) {
     if (err instanceof HttpError) {
       return failure(res, err.message, err.status);

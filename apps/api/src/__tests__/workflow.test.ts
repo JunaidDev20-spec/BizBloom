@@ -44,7 +44,7 @@ const created = {
 };
 
 async function login(username: string, password: string): Promise<{ token: string; schoolId: string }> {
-  const res = await request(app).post("/api/auth/login").send({ username, password });
+  const res = await request(app).post("/api/auth/login").set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ username, password });
   expect(res.status).toBe(200);
   return { token: res.body.data.token, schoolId: res.body.data.user.schoolId };
 }
@@ -57,7 +57,7 @@ async function registerStudent(
 ): Promise<{ token: string; userId: string }> {
   const res = await request(app)
     .post("/api/auth/register-student")
-    .send({ invitationToken: token, name, username, password });
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ invitationToken: token, name, username, password });
   expect(res.status).toBe(201);
   return { token: res.body.data.token, userId: res.body.data.user.id };
 }
@@ -110,7 +110,13 @@ afterAll(async () => {
   // 7. Cohorts
   await prisma.cohort.deleteMany({ where: { id: { in: created.cohorts } } });
 
-  // 8. Test users
+// 8. Test users
+  await prisma.reversalRequest.deleteMany({
+    where: { businessId: { in: created.businesses } },
+  }).catch(() => {});
+  await prisma.auditLog.deleteMany({
+    where: { actorId: { in: created.users } },
+  }).catch(() => {});
   await prisma.user.deleteMany({ where: { id: { in: created.users } } });
 
   // 9. Second school
@@ -124,7 +130,7 @@ it("teacher creates a cohort", async () => {
   const res = await request(app)
     .post("/api/cohorts")
     .set("Authorization", `Bearer ${teacherToken}`)
-    .send({ name: "Test Cohort " + Date.now() });
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ name: "Test Cohort " + Date.now() });
 
   expect(res.status).toBe(201);
   expect(res.body.success).toBe(true);
@@ -138,7 +144,7 @@ it("teacher creates a team in the cohort", async () => {
   const res = await request(app)
     .post(`/api/cohorts/${cohortId}/teams`)
     .set("Authorization", `Bearer ${teacherToken}`)
-    .send({ name: "Team Alpha" });
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ name: "Team Alpha" });
 
   expect(res.status).toBe(201);
   teamAId = res.body.data.id;
@@ -149,7 +155,7 @@ it("teacher creates a second team in the cohort", async () => {
   const res = await request(app)
     .post(`/api/cohorts/${cohortId}/teams`)
     .set("Authorization", `Bearer ${teacherToken}`)
-    .send({ name: "Team Beta" });
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ name: "Team Beta" });
 
   expect(res.status).toBe(201);
   teamBId = res.body.data.id;
@@ -160,7 +166,7 @@ it("duplicate team name in same cohort is rejected", async () => {
   const res = await request(app)
     .post(`/api/cohorts/${cohortId}/teams`)
     .set("Authorization", `Bearer ${teacherToken}`)
-    .send({ name: "Team Alpha" });
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ name: "Team Alpha" });
 
   expect(res.status).toBe(409);
 });
@@ -170,7 +176,7 @@ it("teacher creates an invitation with team assignment", async () => {
   const res = await request(app)
     .post(`/api/cohorts/${cohortId}/invitations`)
     .set("Authorization", `Bearer ${teacherToken}`)
-    .send({ teamId: teamAId, expiresInHours: 24 });
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ teamId: teamAId, expiresInHours: 24 });
 
   expect(res.status).toBe(201);
   expect(res.body.data.token).toBeTypeOf("string");
@@ -184,7 +190,7 @@ it("teacher creates an invitation with team assignment", async () => {
 it("student registers using a valid invitation", async () => {
   const res = await request(app)
     .post("/api/auth/register-student")
-    .send({
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
       invitationToken,
       name: "Test Student One",
       username: "teststu" + Date.now(),
@@ -205,7 +211,7 @@ it("expired invitation is rejected", async () => {
   const invRes = await request(app)
     .post(`/api/cohorts/${cohortId}/invitations`)
     .set("Authorization", `Bearer ${teacherToken}`)
-    .send({ teamId: teamBId, expiresInHours: 24 });
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ teamId: teamBId, expiresInHours: 24 });
 
   const token = invRes.body.data.token;
   const invId = invRes.body.data.invitation.id;
@@ -219,7 +225,7 @@ it("expired invitation is rejected", async () => {
 
   const res = await request(app)
     .post("/api/auth/register-student")
-    .send({
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
       invitationToken: token,
       name: "Expired Student",
       username: "expiredstu" + Date.now(),
@@ -234,7 +240,7 @@ it("expired invitation is rejected", async () => {
 it("reused invitation is rejected", async () => {
   const res = await request(app)
     .post("/api/auth/register-student")
-    .send({
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
       invitationToken, // same token as test 4
       name: "Reused Student",
       username: "reusedstu" + Date.now(),
@@ -289,7 +295,7 @@ it("student cannot be assigned to a team in another school", async () => {
   const res = await request(app)
     .post(`/api/teams/${secondTeam.id}/members`)
     .set("Authorization", `Bearer ${teacherToken}`)
-    .send({ userId: studentId });
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ userId: studentId });
 
   expect(res.status).toBe(404); // Team not found in teacher's school
   // cleanupSecondSchool will delete these
@@ -300,7 +306,7 @@ it("student registers a business for their team", async () => {
   const res = await request(app)
     .post("/api/businesses")
     .set("Authorization", `Bearer ${studentToken}`)
-    .send({
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
       teamId: teamAId,
       name: "Test Business Alpha",
       description: "A test business",
@@ -316,7 +322,7 @@ it("one business per team is enforced", async () => {
   const res = await request(app)
     .post("/api/businesses")
     .set("Authorization", `Bearer ${studentToken}`)
-    .send({
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
       teamId: teamAId,
       name: "Second Business",
     });
@@ -329,7 +335,7 @@ it("teacher approves the business", async () => {
   const res = await request(app)
     .post(`/api/businesses/${businessAId}/approve`)
     .set("Authorization", `Bearer ${teacherToken}`)
-    .send({ note: "Looks good" });
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ note: "Looks good" });
 
   expect(res.status).toBe(200);
   expect(res.body.data.status).toBe("APPROVED");
@@ -341,7 +347,7 @@ it("rejected business cannot create products", async () => {
   const invRes = await request(app)
     .post(`/api/cohorts/${cohortId}/invitations`)
     .set("Authorization", `Bearer ${teacherToken}`)
-    .send({ teamId: teamBId, expiresInHours: 24 });
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ teamId: teamBId, expiresInHours: 24 });
 
   created.invitations.push(invRes.body.data.invitation.id);
 
@@ -359,7 +365,7 @@ it("rejected business cannot create products", async () => {
   const bizRes = await request(app)
     .post("/api/businesses")
     .set("Authorization", `Bearer ${student2Token}`)
-    .send({ teamId: teamBId, name: "Test Business Beta" });
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ teamId: teamBId, name: "Test Business Beta" });
 
   expect(bizRes.status).toBe(201);
   businessBId = bizRes.body.data.id;
@@ -369,7 +375,7 @@ it("rejected business cannot create products", async () => {
   const rejectRes = await request(app)
     .post(`/api/businesses/${businessBId}/reject`)
     .set("Authorization", `Bearer ${teacherToken}`)
-    .send({ note: "Not viable" });
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ note: "Not viable" });
 
   expect(rejectRes.status).toBe(200);
   expect(rejectRes.body.data.status).toBe("REJECTED");
@@ -378,7 +384,7 @@ it("rejected business cannot create products", async () => {
   const productRes = await request(app)
     .post(`/api/businesses/${businessBId}/products`)
     .set("Authorization", `Bearer ${student2Token}`)
-    .send({ name: "Rejected Product" });
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ name: "Rejected Product" });
 
   expect(productRes.status).toBe(403);
 });
@@ -388,7 +394,7 @@ it("approved business can create products", async () => {
   const res = await request(app)
     .post(`/api/businesses/${businessAId}/products`)
     .set("Authorization", `Bearer ${studentToken}`)
-    .send({ name: "Test Product", unit: "piece" });
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ name: "Test Product", unit: "piece" });
 
   expect(res.status).toBe(201);
   expect(res.body.data.name).toBe("Test Product");
@@ -401,7 +407,7 @@ it("duplicate product names within a business are rejected", async () => {
   const res = await request(app)
     .post(`/api/businesses/${businessAId}/products`)
     .set("Authorization", `Bearer ${studentToken}`)
-    .send({ name: "Test Product" });
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ name: "Test Product" });
 
   expect(res.status).toBe(409);
 });
@@ -411,7 +417,7 @@ it("student can stock-in inventory", async () => {
   const res = await request(app)
     .post(`/api/products/${productAId}/stock-in`)
     .set("Authorization", `Bearer ${studentToken}`)
-    .send({ quantity: 50, unitCostPaise: 1000, note: "Initial stock" });
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ quantity: 50, unitCostPaise: 1000, note: "Initial stock" });
 
   expect(res.status).toBe(201);
   expect(res.body.data.quantityOnHand).toBe(50);
@@ -425,7 +431,7 @@ it("second stock-in updates weighted average cost correctly", async () => {
   const res = await request(app)
     .post(`/api/products/${productAId}/stock-in`)
     .set("Authorization", `Bearer ${studentToken}`)
-    .send({ quantity: 25, unitCostPaise: 1200 });
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ quantity: 25, unitCostPaise: 1200 });
 
   expect(res.status).toBe(201);
   // Total: 50 @ 1000 + 25 @ 1200 = 50000 + 30000 = 80000 paise
@@ -462,7 +468,7 @@ it("cross-school product access is rejected", async () => {
   const stockRes = await request(app)
     .post(`/api/products/${sp.id}/stock-in`)
     .set("Authorization", `Bearer ${studentToken}`)
-    .send({ quantity: 10, unitCostPaise: 1000 });
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ quantity: 10, unitCostPaise: 1000 });
 
   expect(stockRes.status).toBe(404);
   // cleanupSecondSchool handles cleanup
@@ -474,7 +480,7 @@ it("concurrent stock-in operations do not corrupt inventory balances", async () 
   const productRes = await request(app)
     .post(`/api/businesses/${businessAId}/products`)
     .set("Authorization", `Bearer ${studentToken}`)
-    .send({ name: "Concurrent Product " + Date.now() });
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ name: "Concurrent Product " + Date.now() });
 
   expect(productRes.status).toBe(201);
   productBId = productRes.body.data.id;
@@ -487,7 +493,7 @@ it("concurrent stock-in operations do not corrupt inventory balances", async () 
       request(app)
         .post(`/api/products/${productBId}/stock-in`)
         .set("Authorization", `Bearer ${studentToken}`)
-        .send({ quantity: 10, unitCostPaise: 1000 }),
+        .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ quantity: 10, unitCostPaise: 1000 }),
     ),
   );
 

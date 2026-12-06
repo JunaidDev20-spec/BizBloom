@@ -24,8 +24,8 @@ export type UpdateProductInput = z.infer<typeof updateProductSchema>;
 // ---- Stock-in ----
 
 export const stockInSchema = z.object({
-  quantity: z.number().int().min(1, "Quantity must be at least 1"),
-  unitCostPaise: z.number().int().min(1, "Unit cost must be at least 1 paise"),
+  quantity: z.number().int().min(1, "Quantity must be at least 1").max(1_000_000, "Quantity is too large"),
+  unitCostPaise: z.number().int().min(1, "Unit cost must be at least 1 paise").max(2_000_000_000, "Unit cost is too large"),
   note: z.string().max(512).optional(),
 });
 

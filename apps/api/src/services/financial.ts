@@ -1,9 +1,10 @@
 import prisma from "../lib/prisma.js";
 import { notFound, forbidden } from "../lib/errors.js";
+import { assertTeacherBusinessScope } from "./business.js";
 
 /**
  * Verify access to a business for financial views.
- * Teachers can view any business in their school.
+ * Teachers can view only businesses within their assigned-program scope.
  * Students can only view their own team's business.
  */
 async function verifyBusinessAccess(schoolId: string, businessId: string, role: string, userId: string) {
@@ -12,6 +13,9 @@ async function verifyBusinessAccess(schoolId: string, businessId: string, role: 
     include: { team: { include: { members: { where: { userId } } } } },
   });
   if (!business) throw notFound("Business not found");
+  if (role === "TEACHER") {
+    await assertTeacherBusinessScope(schoolId, role, userId, businessId);
+  }
   if (role === "STUDENT" && business.team.members.length === 0) {
     throw forbidden("You do not have access to this business");
   }

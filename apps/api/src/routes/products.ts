@@ -4,6 +4,8 @@ import { requireAuth, requireRole } from "../middleware/auth.js";
 import { stockInSchema, updateProductSchema } from "@youthbiz/shared";
 import * as productService from "../services/product.js";
 import * as inventoryService from "../services/inventory.js";
+import * as idempotencyService from "../services/idempotency.js";
+import { IDEMPOTENCY_OPERATIONS } from "../services/idempotency.js";
 
 const router = Router();
 
@@ -31,13 +33,26 @@ router.patch("/:id", requireRole("STUDENT"), async (req, res, next) => {
     if (!parsed.success) {
       return failure(res, parsed.error.issues[0]?.message ?? "Invalid request", 400);
     }
-    const product = await productService.updateProduct(
+    const key = idempotencyService.extractIdempotencyKey(req);
+    const requestHash = idempotencyService.hashRequest({ productId: paramId(req), ...parsed.data });
+    const result = await idempotencyService.withIdempotency(
       req.user!.schoolId,
-      paramId(req),
       req.user!.userId,
-      parsed.data,
+      idempotencyService.IDEMPOTENCY_OPERATIONS.PRODUCT_UPDATE,
+      key,
+      requestHash,
+      async (tx) => {
+        const product = await productService.updateProductTx(
+          tx,
+          req.user!.schoolId,
+          paramId(req),
+          req.user!.userId,
+          parsed.data,
+        );
+        return { status: 200, body: product };
+      },
     );
-    return success(res, product);
+    return res.status(result.status).json({ success: true, data: result.body });
   } catch (err) {
     next(err);
   }
@@ -50,13 +65,20 @@ router.post("/:id/stock-in", requireRole("STUDENT"), async (req, res, next) => {
     if (!parsed.success) {
       return failure(res, parsed.error.issues[0]?.message ?? "Invalid request", 400);
     }
-    const balance = await inventoryService.stockIn(
+    const key = idempotencyService.extractIdempotencyKey(req);
+    const requestHash = idempotencyService.hashRequest({ productId: paramId(req), ...parsed.data });
+    const result = await idempotencyService.withIdempotency(
       req.user!.schoolId,
-      paramId(req),
       req.user!.userId,
-      parsed.data,
+      idempotencyService.IDEMPOTENCY_OPERATIONS.STOCK_IN,
+      key,
+      requestHash,
+      async (tx) => {
+        const balance = await inventoryService.stockInTx(tx, req.user!.schoolId, paramId(req), req.user!.userId, parsed.data);
+        return { status: 201, body: balance };
+      },
     );
-    return success(res, balance, 201);
+    return res.status(result.status).json({ success: true, data: result.body });
   } catch (err) {
     next(err);
   }

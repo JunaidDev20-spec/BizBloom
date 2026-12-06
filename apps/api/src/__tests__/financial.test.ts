@@ -41,7 +41,7 @@ const created = {
 };
 
 async function login(username: string, password: string) {
-  const res = await request(app).post("/api/auth/login").send({ username, password });
+  const res = await request(app).post("/api/auth/login").set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ username, password });
   return { token: res.body.data.token, schoolId: res.body.data.user.schoolId };
 }
 
@@ -68,7 +68,9 @@ afterAll(async () => {
   await prisma.studentInvitation.deleteMany({ where: { id: { in: created.invitations } } }).catch(() => {});
   await prisma.teamMember.deleteMany({ where: { teamId: { in: created.teams } } }).catch(() => {});
   await prisma.team.deleteMany({ where: { id: { in: created.teams } } }).catch(() => {});
-  await prisma.cohort.deleteMany({ where: { id: { in: created.cohorts } } }).catch(() => {});
+await prisma.cohort.deleteMany({ where: { id: { in: created.cohorts } } }).catch(() => {});
+  await prisma.reversalRequest.deleteMany({ where: { businessId: { in: created.businesses } } }).catch(() => {});
+  await prisma.auditLog.deleteMany({ where: { actorId: { in: created.users } } }).catch(() => {});
   await prisma.user.deleteMany({ where: { id: { in: created.users } } }).catch(() => {});
   if (created.secondSchoolId) await cleanupSecondSchool(created.secondSchoolId).catch(() => {});
 });
@@ -76,12 +78,12 @@ afterAll(async () => {
 // ---- Setup: create cohort, teams, students, businesses ----
 
 it("setup: create cohort and teams", async () => {
-  const cRes = await request(app).post("/api/cohorts").set("Authorization", `Bearer ${teacherToken}`).send({ name: "Financial Cohort " + Date.now() });
+  const cRes = await request(app).post("/api/cohorts").set("Authorization", `Bearer ${teacherToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ name: "Financial Cohort " + Date.now() });
   cohortId = cRes.body.data.id;
   created.cohorts.push(cohortId);
 
   for (const name of ["Fin Team A", "Fin Team B"]) {
-    const tRes = await request(app).post(`/api/cohorts/${cohortId}/teams`).set("Authorization", `Bearer ${teacherToken}`).send({ name });
+    const tRes = await request(app).post(`/api/cohorts/${cohortId}/teams`).set("Authorization", `Bearer ${teacherToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ name });
     created.teams.push(tRes.body.data.id);
     if (name === "Fin Team A") teamAId = tRes.body.data.id;
     else teamBId = tRes.body.data.id;
@@ -90,9 +92,9 @@ it("setup: create cohort and teams", async () => {
 
 it("setup: register students and create businesses", async () => {
   // Student 1
-  const inv1 = await request(app).post(`/api/cohorts/${cohortId}/invitations`).set("Authorization", `Bearer ${teacherToken}`).send({ teamId: teamAId });
+  const inv1 = await request(app).post(`/api/cohorts/${cohortId}/invitations`).set("Authorization", `Bearer ${teacherToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ teamId: teamAId });
   created.invitations.push(inv1.body.data.invitation.id);
-  const reg1 = await request(app).post("/api/auth/register-student").send({
+  const reg1 = await request(app).post("/api/auth/register-student").set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
     invitationToken: inv1.body.data.token,
     name: "Fin Student 1",
     username: "finstu1" + Date.now(),
@@ -103,9 +105,9 @@ it("setup: register students and create businesses", async () => {
   created.users.push(studentId);
 
   // Student 2
-  const inv2 = await request(app).post(`/api/cohorts/${cohortId}/invitations`).set("Authorization", `Bearer ${teacherToken}`).send({ teamId: teamBId });
+  const inv2 = await request(app).post(`/api/cohorts/${cohortId}/invitations`).set("Authorization", `Bearer ${teacherToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ teamId: teamBId });
   created.invitations.push(inv2.body.data.invitation.id);
-  const reg2 = await request(app).post("/api/auth/register-student").send({
+  const reg2 = await request(app).post("/api/auth/register-student").set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
     invitationToken: inv2.body.data.token,
     name: "Fin Student 2",
     username: "finstu2" + Date.now(),
@@ -116,25 +118,25 @@ it("setup: register students and create businesses", async () => {
   created.users.push(student2Id);
 
   // Business A (approved)
-  const bizA = await request(app).post("/api/businesses").set("Authorization", `Bearer ${studentToken}`).send({ teamId: teamAId, name: "Fin Business A" });
+  const bizA = await request(app).post("/api/businesses").set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ teamId: teamAId, name: "Fin Business A" });
   businessAId = bizA.body.data.id;
   created.businesses.push(businessAId);
-  await request(app).post(`/api/businesses/${businessAId}/approve`).set("Authorization", `Bearer ${teacherToken}`).send({});
+  await request(app).post(`/api/businesses/${businessAId}/approve`).set("Authorization", `Bearer ${teacherToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({});
 
   // Business B (pending — for rejection tests)
-  const bizB = await request(app).post("/api/businesses").set("Authorization", `Bearer ${student2Token}`).send({ teamId: teamBId, name: "Fin Business B" });
+  const bizB = await request(app).post("/api/businesses").set("Authorization", `Bearer ${student2Token}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ teamId: teamBId, name: "Fin Business B" });
   businessBId = bizB.body.data.id;
   created.businesses.push(businessBId);
 });
 
 it("setup: create products and stock-in", async () => {
   // Product 1
-  const p1 = await request(app).post(`/api/businesses/${businessAId}/products`).set("Authorization", `Bearer ${studentToken}`).send({ name: "Fin Product 1" });
+  const p1 = await request(app).post(`/api/businesses/${businessAId}/products`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ name: "Fin Product 1" });
   product1Id = p1.body.data.id;
   created.products.push(product1Id);
 
   // Product 2
-  const p2 = await request(app).post(`/api/businesses/${businessAId}/products`).set("Authorization", `Bearer ${studentToken}`).send({ name: "Fin Product 2" });
+  const p2 = await request(app).post(`/api/businesses/${businessAId}/products`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ name: "Fin Product 2" });
   product2Id = p2.body.data.id;
   created.products.push(product2Id);
 });
@@ -143,9 +145,9 @@ it("setup: create products and stock-in", async () => {
 
 it("student records a valid sale", async () => {
   // Stock-in first
-  await request(app).post(`/api/products/${product1Id}/stock-in`).set("Authorization", `Bearer ${studentToken}`).send({ quantity: 50, unitCostPaise: 1000 });
+  await request(app).post(`/api/products/${product1Id}/stock-in`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ quantity: 50, unitCostPaise: 1000 });
 
-  const res = await request(app).post(`/api/businesses/${businessAId}/sales`).set("Authorization", `Bearer ${studentToken}`).send({
+  const res = await request(app).post(`/api/businesses/${businessAId}/sales`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
     items: [{ productId: product1Id, quantity: 35, unitSellingPricePaise: 2000 }],
     note: "Test sale",
   });
@@ -186,7 +188,7 @@ it("sale records the correct COGS", async () => {
 // ---- 6. Insufficient stock rejects a sale ----
 
 it("insufficient stock rejects a sale", async () => {
-  const res = await request(app).post(`/api/businesses/${businessAId}/sales`).set("Authorization", `Bearer ${studentToken}`).send({
+  const res = await request(app).post(`/api/businesses/${businessAId}/sales`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
     items: [{ productId: product1Id, quantity: 100, unitSellingPricePaise: 2000 }],
   });
   expect(res.status).toBe(400);
@@ -196,25 +198,25 @@ it("insufficient stock rejects a sale", async () => {
 
 it("inactive product cannot be sold", async () => {
   // Deactivate product 2
-  await request(app).patch(`/api/products/${product2Id}`).set("Authorization", `Bearer ${studentToken}`).send({ isActive: false });
+  await request(app).patch(`/api/products/${product2Id}`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ isActive: false });
 
   // Stock-in product 2 first
-  await request(app).post(`/api/products/${product2Id}/stock-in`).set("Authorization", `Bearer ${studentToken}`).send({ quantity: 10, unitCostPaise: 500 });
+  await request(app).post(`/api/products/${product2Id}/stock-in`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ quantity: 10, unitCostPaise: 500 });
 
   // Try to sell it
-  const res = await request(app).post(`/api/businesses/${businessAId}/sales`).set("Authorization", `Bearer ${studentToken}`).send({
+  const res = await request(app).post(`/api/businesses/${businessAId}/sales`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
     items: [{ productId: product2Id, quantity: 5, unitSellingPricePaise: 1000 }],
   });
   expect(res.status).toBe(403);
 
   // Reactivate for later use
-  await request(app).patch(`/api/products/${product2Id}`).set("Authorization", `Bearer ${studentToken}`).send({ isActive: true });
+  await request(app).patch(`/api/products/${product2Id}`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ isActive: true });
 });
 
 // ---- 8. Pending business cannot record sales ----
 
 it("pending business cannot record sales", async () => {
-  const res = await request(app).post(`/api/businesses/${businessBId}/sales`).set("Authorization", `Bearer ${student2Token}`).send({
+  const res = await request(app).post(`/api/businesses/${businessBId}/sales`).set("Authorization", `Bearer ${student2Token}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
     items: [{ productId: product1Id, quantity: 1, unitSellingPricePaise: 1000 }],
   });
   expect(res.status).toBe(403);
@@ -229,7 +231,7 @@ it("cross-school sale access is rejected", async () => {
   const sb = await prisma.business.create({ data: { schoolId: created.secondSchoolId, teamId: st.id, name: "XS Fin Biz", status: "APPROVED" } });
   const sp = await prisma.product.create({ data: { schoolId: created.secondSchoolId, businessId: sb.id, name: "XS Prod" } });
 
-  const res = await request(app).post(`/api/businesses/${sb.id}/sales`).set("Authorization", `Bearer ${studentToken}`).send({
+  const res = await request(app).post(`/api/businesses/${sb.id}/sales`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
     items: [{ productId: sp.id, quantity: 1, unitSellingPricePaise: 1000 }],
   });
   expect(res.status).toBe(404);
@@ -239,17 +241,17 @@ it("cross-school sale access is rejected", async () => {
 
 it("concurrent sales cannot oversell inventory", async () => {
   // Use a fresh product to avoid test pollution
-  const pRes = await request(app).post(`/api/businesses/${businessAId}/products`).set("Authorization", `Bearer ${studentToken}`).send({ name: "Concurrent Product " + Date.now() });
+  const pRes = await request(app).post(`/api/businesses/${businessAId}/products`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ name: "Concurrent Product " + Date.now() });
   const concProductId = pRes.body.data.id;
   created.products.push(concProductId);
 
   // Stock exactly 10 units
-  await request(app).post(`/api/products/${concProductId}/stock-in`).set("Authorization", `Bearer ${studentToken}`).send({ quantity: 10, unitCostPaise: 500 });
+  await request(app).post(`/api/products/${concProductId}/stock-in`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ quantity: 10, unitCostPaise: 500 });
 
   // Fire 15 concurrent sales of 1 unit each, only 10 should succeed (stock is 10)
   const results = await Promise.all(
     Array.from({ length: 15 }, () =>
-      request(app).post(`/api/businesses/${businessAId}/sales`).set("Authorization", `Bearer ${studentToken}`).send({
+      request(app).post(`/api/businesses/${businessAId}/sales`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
         items: [{ productId: concProductId, quantity: 1, unitSellingPricePaise: 1000 }],
       }),
     ),
@@ -271,14 +273,14 @@ it("concurrent sales cannot oversell inventory", async () => {
 
 it("selling the final units consumes the exact remaining inventory value", async () => {
   // Use a fresh product to avoid test pollution
-  const pRes = await request(app).post(`/api/businesses/${businessAId}/products`).set("Authorization", `Bearer ${studentToken}`).send({ name: "Exhaust Product " + Date.now() });
+  const pRes = await request(app).post(`/api/businesses/${businessAId}/products`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ name: "Exhaust Product " + Date.now() });
   const exhaustProductId = pRes.body.data.id;
   created.products.push(exhaustProductId);
 
   // Stock with 7 at 1001 and 3 at 1002
   // Total value = 7007 + 3006 = 10013, qty = 10, avg = floor(10013/10) = 1001, residual = 3
-  await request(app).post(`/api/products/${exhaustProductId}/stock-in`).set("Authorization", `Bearer ${studentToken}`).send({ quantity: 7, unitCostPaise: 1001 });
-  await request(app).post(`/api/products/${exhaustProductId}/stock-in`).set("Authorization", `Bearer ${studentToken}`).send({ quantity: 3, unitCostPaise: 1002 });
+  await request(app).post(`/api/products/${exhaustProductId}/stock-in`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ quantity: 7, unitCostPaise: 1001 });
+  await request(app).post(`/api/products/${exhaustProductId}/stock-in`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ quantity: 3, unitCostPaise: 1002 });
 
   // Verify balance
   let balRes = await request(app).get(`/api/products/${exhaustProductId}/inventory`).set("Authorization", `Bearer ${studentToken}`);
@@ -287,7 +289,7 @@ it("selling the final units consumes the exact remaining inventory value", async
   expect(balRes.body.data.averageUnitCostPaise).toBe(1001);
 
   // Sell all 10 units — exhausts stock
-  const saleRes = await request(app).post(`/api/businesses/${businessAId}/sales`).set("Authorization", `Bearer ${studentToken}`).send({
+  const saleRes = await request(app).post(`/api/businesses/${businessAId}/sales`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
     items: [{ productId: exhaustProductId, quantity: 10, unitSellingPricePaise: 2000 }],
   });
   expect(saleRes.status).toBe(201);
@@ -309,17 +311,17 @@ it("selling the final units consumes the exact remaining inventory value", async
 
 it("fractional weighted-average cost is handled correctly", async () => {
   // Use a fresh product to avoid test pollution
-  const pRes = await request(app).post(`/api/businesses/${businessAId}/products`).set("Authorization", `Bearer ${studentToken}`).send({ name: "Fractional Product " + Date.now() });
+  const pRes = await request(app).post(`/api/businesses/${businessAId}/products`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ name: "Fractional Product " + Date.now() });
   const fracProductId = pRes.body.data.id;
   created.products.push(fracProductId);
 
   // Stock with 100 at 1001 and 1 at 2000
   // Total = 100100 + 2000 = 102100, qty = 101, avg = floor(102100/101) = 1010, residual = 90
-  await request(app).post(`/api/products/${fracProductId}/stock-in`).set("Authorization", `Bearer ${studentToken}`).send({ quantity: 100, unitCostPaise: 1001 });
-  await request(app).post(`/api/products/${fracProductId}/stock-in`).set("Authorization", `Bearer ${studentToken}`).send({ quantity: 1, unitCostPaise: 2000 });
+  await request(app).post(`/api/products/${fracProductId}/stock-in`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ quantity: 100, unitCostPaise: 1001 });
+  await request(app).post(`/api/products/${fracProductId}/stock-in`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ quantity: 1, unitCostPaise: 2000 });
 
   // Sell 50 units (partial — stock remains)
-  const saleRes = await request(app).post(`/api/businesses/${businessAId}/sales`).set("Authorization", `Bearer ${studentToken}`).send({
+  const saleRes = await request(app).post(`/api/businesses/${businessAId}/sales`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
     items: [{ productId: fracProductId, quantity: 50, unitSellingPricePaise: 1500 }],
   });
   expect(saleRes.status).toBe(201);
@@ -339,7 +341,7 @@ it("fractional weighted-average cost is handled correctly", async () => {
 // ---- 13. Student records an operating expense ----
 
 it("student records an operating expense", async () => {
-  const res = await request(app).post(`/api/businesses/${businessAId}/expenses`).set("Authorization", `Bearer ${studentToken}`).send({
+  const res = await request(app).post(`/api/businesses/${businessAId}/expenses`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
     title: "Transport cost",
     category: "TRANSPORT",
     amountPaise: 5000, // ₹50
@@ -355,7 +357,7 @@ it("student records an operating expense", async () => {
 it("expense does not change inventory", async () => {
   const beforeRes = await request(app).get(`/api/products/${product1Id}/inventory`).set("Authorization", `Bearer ${studentToken}`);
 
-  await request(app).post(`/api/businesses/${businessAId}/expenses`).set("Authorization", `Bearer ${studentToken}`).send({
+  await request(app).post(`/api/businesses/${businessAId}/expenses`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
     title: "Supplies",
     category: "SUPPLIES",
     amountPaise: 3000,
@@ -371,7 +373,7 @@ it("expense does not change inventory", async () => {
 
 it("expense reversal excludes the expense from financial totals", async () => {
   // Reverse the expense
-  const revRes = await request(app).post(`/api/expenses/${expenseId}/reverse`).set("Authorization", `Bearer ${studentToken}`).send({ reversalNote: "Mistake" });
+  const revRes = await request(app).post(`/api/expenses/${expenseId}/reverse`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ reversalNote: "Mistake" });
   expect(revRes.status).toBe(200);
 
   // Check summary — the reversed expense should not be in operating expenses
@@ -394,7 +396,7 @@ it("sale reversal restores inventory correctly", async () => {
   const beforeVal = beforeRes.body.data.inventoryValuePaise;
 
   // Reverse the first sale (35 units of product 1)
-  const revRes = await request(app).post(`/api/sales/${saleId}/reverse`).set("Authorization", `Bearer ${studentToken}`).send({ reversalNote: "Test reversal" });
+  const revRes = await request(app).post(`/api/sales/${saleId}/reverse`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ reversalNote: "Test reversal" });
   expect(revRes.status).toBe(200);
   expect(revRes.body.data.status).toBe("REVERSED");
 
@@ -413,7 +415,7 @@ it("sale reversal restores inventory correctly", async () => {
 // ---- 17. A sale cannot be reversed twice ----
 
 it("a sale cannot be reversed twice", async () => {
-  const res = await request(app).post(`/api/sales/${saleId}/reverse`).set("Authorization", `Bearer ${studentToken}`).send({});
+  const res = await request(app).post(`/api/sales/${saleId}/reverse`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({});
   expect(res.status).toBe(409);
 });
 
@@ -422,9 +424,9 @@ it("a sale cannot be reversed twice", async () => {
 it("concurrent reversal attempts cannot reverse the same sale twice", async () => {
   // Create a new sale to test concurrent reversal
   // First stock-in product 2 (it was exhausted)
-  await request(app).post(`/api/products/${product2Id}/stock-in`).set("Authorization", `Bearer ${studentToken}`).send({ quantity: 20, unitCostPaise: 800 });
+  await request(app).post(`/api/products/${product2Id}/stock-in`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ quantity: 20, unitCostPaise: 800 });
 
-  const saleRes = await request(app).post(`/api/businesses/${businessAId}/sales`).set("Authorization", `Bearer ${studentToken}`).send({
+  const saleRes = await request(app).post(`/api/businesses/${businessAId}/sales`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
     items: [{ productId: product2Id, quantity: 5, unitSellingPricePaise: 1500 }],
   });
   const newSaleId = saleRes.body.data.id;
@@ -432,7 +434,7 @@ it("concurrent reversal attempts cannot reverse the same sale twice", async () =
   // Fire 5 concurrent reversal attempts
   const results = await Promise.all(
     Array.from({ length: 5 }, () =>
-      request(app).post(`/api/sales/${newSaleId}/reverse`).set("Authorization", `Bearer ${studentToken}`).send({}),
+      request(app).post(`/api/sales/${newSaleId}/reverse`).set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({}),
     ),
   );
 
@@ -549,19 +551,19 @@ describe("Acceptance scenario: 50 units @ ₹10, sell 35 @ ₹20, expense ₹50"
 
   beforeAll(async () => {
     // Create a fresh cohort, team, student, and business for this test
-    const cRes = await request(app).post("/api/cohorts").set("Authorization", `Bearer ${teacherToken}`).send({ name: "Acceptance Cohort " + Date.now() });
+    const cRes = await request(app).post("/api/cohorts").set("Authorization", `Bearer ${teacherToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ name: "Acceptance Cohort " + Date.now() });
     accCohortId = cRes.body.data.id;
     created.cohorts.push(accCohortId);
 
-    const tRes = await request(app).post(`/api/cohorts/${accCohortId}/teams`).set("Authorization", `Bearer ${teacherToken}`).send({ name: "Acceptance Team" });
+    const tRes = await request(app).post(`/api/cohorts/${accCohortId}/teams`).set("Authorization", `Bearer ${teacherToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ name: "Acceptance Team" });
     accTeamId = tRes.body.data.id;
     created.teams.push(accTeamId);
 
-    const invRes = await request(app).post(`/api/cohorts/${accCohortId}/invitations`).set("Authorization", `Bearer ${teacherToken}`).send({ teamId: accTeamId });
+    const invRes = await request(app).post(`/api/cohorts/${accCohortId}/invitations`).set("Authorization", `Bearer ${teacherToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ teamId: accTeamId });
     accInvId = invRes.body.data.invitation.id;
     created.invitations.push(accInvId);
 
-    const regRes = await request(app).post("/api/auth/register-student").send({
+    const regRes = await request(app).post("/api/auth/register-student").set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
       invitationToken: invRes.body.data.token,
       name: "Acceptance Student",
       username: "accstu" + Date.now(),
@@ -571,26 +573,26 @@ describe("Acceptance scenario: 50 units @ ₹10, sell 35 @ ₹20, expense ₹50"
     accStudentId = regRes.body.data.user.id;
     created.users.push(accStudentId);
 
-    const bizRes = await request(app).post("/api/businesses").set("Authorization", `Bearer ${accStudentToken}`).send({ teamId: accTeamId, name: "Acceptance Business" });
+    const bizRes = await request(app).post("/api/businesses").set("Authorization", `Bearer ${accStudentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ teamId: accTeamId, name: "Acceptance Business" });
     accBusinessId = bizRes.body.data.id;
     created.businesses.push(accBusinessId);
 
-    await request(app).post(`/api/businesses/${accBusinessId}/approve`).set("Authorization", `Bearer ${teacherToken}`).send({});
+    await request(app).post(`/api/businesses/${accBusinessId}/approve`).set("Authorization", `Bearer ${teacherToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({});
 
-    const pRes = await request(app).post(`/api/businesses/${accBusinessId}/products`).set("Authorization", `Bearer ${accStudentToken}`).send({ name: "Acceptance Product" });
+    const pRes = await request(app).post(`/api/businesses/${accBusinessId}/products`).set("Authorization", `Bearer ${accStudentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ name: "Acceptance Product" });
     accProductId = pRes.body.data.id;
     created.products.push(accProductId);
   });
 
   it("stock-in 50 units at ₹10 (1000 paise)", async () => {
-    const res = await request(app).post(`/api/products/${accProductId}/stock-in`).set("Authorization", `Bearer ${accStudentToken}`).send({ quantity: 50, unitCostPaise: 1000 });
+    const res = await request(app).post(`/api/products/${accProductId}/stock-in`).set("Authorization", `Bearer ${accStudentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ quantity: 50, unitCostPaise: 1000 });
     expect(res.status).toBe(201);
     expect(res.body.data.quantityOnHand).toBe(50);
     expect(res.body.data.inventoryValuePaise).toBe(50000);
   });
 
   it("sell 35 units at ₹20 (2000 paise)", async () => {
-    const res = await request(app).post(`/api/businesses/${accBusinessId}/sales`).set("Authorization", `Bearer ${accStudentToken}`).send({
+    const res = await request(app).post(`/api/businesses/${accBusinessId}/sales`).set("Authorization", `Bearer ${accStudentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
       items: [{ productId: accProductId, quantity: 35, unitSellingPricePaise: 2000 }],
     });
     expect(res.status).toBe(201);
@@ -598,7 +600,7 @@ describe("Acceptance scenario: 50 units @ ₹10, sell 35 @ ₹20, expense ₹50"
   });
 
   it("record ₹50 (5000 paise) operating expense", async () => {
-    const res = await request(app).post(`/api/businesses/${accBusinessId}/expenses`).set("Authorization", `Bearer ${accStudentToken}`).send({
+    const res = await request(app).post(`/api/businesses/${accBusinessId}/expenses`).set("Authorization", `Bearer ${accStudentToken}`).set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({
       title: "Operating cost",
       category: "OTHER",
       amountPaise: 5000,
