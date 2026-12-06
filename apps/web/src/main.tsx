@@ -1,10 +1,14 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import "./index.css";
+import App from "./App.tsx";
+import { applyTheme, getStoredTheme } from "./lib/theme.ts";
 
-createRoot(document.getElementById('root')!).render(
+// Apply theme before first render to prevent flash of wrong theme
+applyTheme(getStoredTheme());
+
+createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />
   </StrictMode>,
-)
+);

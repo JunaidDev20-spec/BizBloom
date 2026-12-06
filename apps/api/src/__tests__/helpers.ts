@@ -43,6 +43,13 @@ export async function createSecondSchool() {
 export async function cleanupSecondSchool(schoolId: string) {
   // Delete in dependency order to satisfy FK constraints.
   await prisma.auditLog.deleteMany({ where: { schoolId } });
+  await prisma.guardianConsentEvent.deleteMany({ where: { schoolId } });
+  await prisma.guardianConsent.deleteMany({ where: { schoolId } });
+  await prisma.businessPlan.deleteMany({ where: { schoolId } });
+  await prisma.programInvitation.deleteMany({ where: { schoolId } });
+  await prisma.programEnrollment.deleteMany({ where: { schoolId } });
+  await prisma.teacherProgramAssignment.deleteMany({ where: { schoolId } });
+  await prisma.reversalRequest.deleteMany({ where: { schoolId } });
   await prisma.expense.deleteMany({ where: { schoolId } });
   await prisma.saleItem.deleteMany({ where: { schoolId } });
   await prisma.sale.deleteMany({ where: { schoolId } });
@@ -51,9 +58,11 @@ export async function cleanupSecondSchool(schoolId: string) {
   await prisma.product.deleteMany({ where: { schoolId } });
   await prisma.businessStatusEvent.deleteMany({ where: { schoolId } });
   await prisma.business.deleteMany({ where: { schoolId } });
+  await prisma.enterpriseProgram.deleteMany({ where: { schoolId } });
+  await prisma.academicYear.deleteMany({ where: { schoolId } });
+  await prisma.studentInvitation.deleteMany({ where: { schoolId } });
   await prisma.teamMember.deleteMany({ where: { schoolId } });
   await prisma.team.deleteMany({ where: { schoolId } });
-  await prisma.studentInvitation.deleteMany({ where: { schoolId } });
   await prisma.cohort.deleteMany({ where: { schoolId } });
   await prisma.user.deleteMany({ where: { schoolId } });
   await prisma.school.delete({ where: { id: schoolId } });

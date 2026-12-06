@@ -110,6 +110,90 @@ export async function registerStudent(input: {
   const tokenHash = hashToken(input.invitationToken);
 
   return prisma.$transaction(async (tx) => {
+    const programInvitation = await tx.programInvitation.findUnique({
+      where: { tokenHash },
+      include: {
+        program: { select: { id: true, status: true } },
+        cohort: { select: { id: true, name: true } },
+        team: { select: { id: true, name: true, cohortId: true } },
+      },
+    });
+
+    if (programInvitation) {
+      if (programInvitation.redeemedAt !== null) {
+        throw conflict("This invitation has already been used");
+      }
+      if (programInvitation.expiresAt < new Date()) {
+        throw forbidden("This invitation has expired");
+      }
+      if (programInvitation.program.status !== "ACTIVE") {
+        throw conflict("This program is not accepting enrollments");
+      }
+
+      const existing = await tx.user.findUnique({
+        where: {
+          schoolId_username: {
+            schoolId: programInvitation.schoolId,
+            username: input.username,
+          },
+        },
+      });
+      if (existing) throw conflict("Username already taken in this school");
+
+      const user = await tx.user.create({
+        data: {
+          schoolId: programInvitation.schoolId,
+          name: input.name,
+          username: input.username,
+          passwordHash: hashPassword(input.password),
+          role: "STUDENT",
+        },
+        select: { id: true, name: true, username: true, role: true, schoolId: true },
+      });
+
+      const enrollment = await tx.programEnrollment.create({
+        data: {
+          schoolId: programInvitation.schoolId,
+          programId: programInvitation.programId,
+          studentId: user.id,
+          enrolledById: programInvitation.createdById,
+          status: "ACTIVE",
+        },
+      });
+
+      // If the invitation specifies a team, assign the student to it.
+      // Team membership establishes the cohort/team context required for
+      // business registration.  A student can belong to only one team per
+      // cohort (enforced by @@unique([cohortId, userId])).
+      if (programInvitation.teamId) {
+        await tx.teamMember.create({
+          data: {
+            schoolId: programInvitation.schoolId,
+            cohortId: programInvitation.cohortId,
+            teamId: programInvitation.teamId,
+            userId: user.id,
+          },
+        });
+      }
+
+      const claimed = await tx.programInvitation.updateMany({
+        where: { id: programInvitation.id, redeemedAt: null },
+        data: { redeemedAt: new Date() },
+      });
+      if (claimed.count === 0) {
+        throw conflict("This invitation has already been used");
+      }
+
+      return {
+        user,
+        schoolId: programInvitation.schoolId,
+        cohortId: programInvitation.cohortId,
+        teamId: programInvitation.teamId,
+        programId: programInvitation.programId,
+        enrollmentId: enrollment.id,
+      };
+    }
+
     // Look up the invitation by token hash
     const inv = await tx.studentInvitation.findUnique({
       where: { tokenHash },

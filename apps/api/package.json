@@ -9,6 +9,7 @@
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "db:seed": "tsx prisma/seed.ts",
+    "cleanup:idempotency": "tsx src/scripts/cleanup-idempotency.ts",
     "test": "vitest run"
   },
   "keywords": [],

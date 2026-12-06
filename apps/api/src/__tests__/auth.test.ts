@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import request from "supertest";
 import app from "../app.js";
 import prisma from "../lib/prisma.js";
+import { hashPassword } from "../lib/password.js";
 import { createSecondSchool, cleanupSecondSchool } from "./helpers.js";
 
 const DEMO = {
@@ -54,6 +55,40 @@ describe("POST /api/auth/login", () => {
 
       expect(res.status).toBe(403);
       expect(res.body.success).toBe(false);
+    } finally {
+      await cleanupSecondSchool(second.school.id);
+    }
+  });
+
+  it("rejects a token after the user is suspended", async () => {
+    const second = await createSecondSchool();
+    try {
+      const active = await prisma.user.create({
+        data: {
+          schoolId: second.school.id,
+          name: "Active Student",
+          username: "active_" + Date.now(),
+          passwordHash: hashPassword("active123"),
+          role: "STUDENT",
+        },
+        select: { id: true, username: true },
+      });
+
+      const login = await request(app).post("/api/auth/login").send({
+        username: active.username,
+        password: "active123",
+      });
+      expect(login.status).toBe(200);
+      const token = login.body.data.token;
+
+      const before = await request(app).get("/api/auth/me").set("Authorization", `Bearer ${token}`);
+      expect(before.status).toBe(200);
+
+      await prisma.user.update({ where: { id: active.id }, data: { status: "SUSPENDED" } });
+
+      const after = await request(app).get("/api/auth/me").set("Authorization", `Bearer ${token}`);
+      expect(after.status).toBe(401);
+      expect(after.body.success).toBe(false);
     } finally {
       await cleanupSecondSchool(second.school.id);
     }

@@ -1,6 +1,6 @@
 import { type ReactNode } from "react";
 import { Navigate } from "react-router-dom";
-import { useAuth } from "../lib/auth.tsx";
+import { useAuth } from "../lib/useAuth.ts";
 import { Spinner } from "./ui.tsx";
 
 export function ProtectedRoute({ children }: { children: ReactNode }) {

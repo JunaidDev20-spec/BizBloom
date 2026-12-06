@@ -26,6 +26,7 @@ const DEMO = {
   schoolSlug: "greenwood-high",
   cohortName: "2026 Cohort",
   teamName: "Team Alpha",
+  admin: { name: "School Admin", username: "admin", password: "admin123" },
   teacher: { name: "Ms. Patel", username: "teacher", password: "teacher123" },
   student1: { name: "Aarav Sharma", username: "student1", password: "student123" },
   student2: { name: "Diya Verma", username: "student2", password: "student123" },
@@ -37,6 +38,19 @@ async function main() {
     where: { slug: DEMO.schoolSlug },
     update: { name: DEMO.schoolName },
     create: { name: DEMO.schoolName, slug: DEMO.schoolSlug },
+  });
+
+  // Admin
+  await prisma.user.upsert({
+    where: { schoolId_username: { schoolId: school.id, username: DEMO.admin.username } },
+    update: {},
+    create: {
+      schoolId: school.id,
+      name: DEMO.admin.name,
+      username: DEMO.admin.username,
+      passwordHash: hashPassword(DEMO.admin.password),
+      role: "ADMIN",
+    },
   });
 
   // Teacher
@@ -108,6 +122,7 @@ async function main() {
   console.log("Seed complete.");
   console.log("=".repeat(60));
   console.log("Demo School : %s (slug: %s)", school.name, school.slug);
+  console.log("Admin       : %s / %s", DEMO.admin.username, DEMO.admin.password);
   console.log("Teacher     : %s / %s", DEMO.teacher.username, DEMO.teacher.password);
   console.log("Student 1   : %s / %s", DEMO.student1.username, DEMO.student1.password);
   console.log("Student 2   : %s / %s", DEMO.student2.username, DEMO.student2.password);
