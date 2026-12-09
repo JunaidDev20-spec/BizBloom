@@ -1,5 +1,7 @@
 # YouthBiz — Original Product Document Analysis
 
+> **Historical document.** The product was subsequently renamed to **BizBloom**; all YouthBiz references below describe the same platform under its previous name.
+
 **Source document:** `documentation/YouthBiz Independent Product Plan & Execution Audit.docx`
 **Document date:** 16 November 2026 (stated as "v1.0")
 **Document type:** Independent third-party audit and revision of an earlier internal product plan ("YouthBiz Product Planning & Execution Blueprint v1.0"). The DOCX is a review of that blueprint, not the blueprint itself.

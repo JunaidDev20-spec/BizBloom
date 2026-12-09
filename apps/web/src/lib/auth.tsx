@@ -40,10 +40,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("youthbiz:unauthorized", handleUnauthorized);
   }, []);
 
-  const login = useCallback(async (username: string, password: string) => {
+  const login = useCallback(async (email: string, password: string) => {
     const data = await api.post<{ token: string; user: AuthUser }>(
       "/api/auth/login",
-      { username, password },
+      { email, password },
     );
     setToken(data.token);
     setUser(data.user);

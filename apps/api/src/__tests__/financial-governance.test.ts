@@ -2,7 +2,8 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import request from "supertest";
 import app from "../app.js";
 import prisma from "../lib/prisma.js";
-import { createSecondSchool, cleanupSecondSchool } from "./helpers.js";
+import { createSecondSchool, cleanupSecondSchool, emailFor } from "./helpers.js";
+import { findDemoAccount } from "../lib/demo-accounts.js";
 
 /**
  * Financial governance integration tests.
@@ -74,11 +75,11 @@ function key(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-async function login(username: string, password: string) {
+async function login(email: string, password: string) {
   const res = await request(app)
     .post("/api/auth/login")
     .set("Idempotency-Key", key("login"))
-    .send({ username, password });
+    .send({ email, password });
   expect(res.status).toBe(200);
   return { token: res.body.data.token as string, schoolId: res.body.data.user.schoolId as string };
 }
@@ -99,6 +100,7 @@ async function createStudent(teamId: string, name: string, username: string) {
       invitationToken: inv.body.data.token,
       name,
       username,
+      email: emailFor(username),
       password: "governance123",
     });
   expect(reg.status).toBe(201);
@@ -115,13 +117,13 @@ async function post(path: string, token: string, body: string | object | undefin
 }
 
 beforeAll(async () => {
-  const teacher = await login("teacher", "teacher123");
+  const teacher = await login(findDemoAccount("TEACHER")!.email, findDemoAccount("TEACHER")!.password);
   teacherToken = teacher.token;
   schoolId = teacher.schoolId;
 
   secondSchool = await createSecondSchool();
   created.secondSchoolId = secondSchool.school.id;
-  const teacherB = await login(secondSchool.teacher.username, "teacherB123");
+  const teacherB = await login(secondSchool.teacher.email, "teacherB123");
   teacherBToken = teacherB.token;
   teacherBId = secondSchool.teacher.id;
 

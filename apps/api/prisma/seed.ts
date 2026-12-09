@@ -1,8 +1,14 @@
 /**
- * YouthBiz Demo Seed Script
+ * BizBloom Demo Seed Script
  *
- * Creates a demo school, teacher, students, cohort, and team.
+ * Creates a demo school, admin, teacher, students, cohort, and team.
  * Safe to rerun: existing records are reused, not duplicated.
+ *
+ * Emails are the login identity: every demo account is provisioned with
+ * a deterministic @bizbloom.demo email address (defined once in
+ * src/lib/demo-accounts.ts, shared with the dev-only demo-credentials
+ * endpoint).  Existing rows that still carry a placeholder backfill
+ * email (username@pending.invalid) or no longer match are updated.
  *
  * Run with: pnpm --filter api db:seed
  */
@@ -17,20 +23,35 @@ dotenv.config({ path: resolve(__dirname, "../.env") });
 
 import { PrismaClient } from "@prisma/client";
 import { hashPassword } from "../src/lib/password.js";
+import { DEMO_ACCOUNTS, DEMO_SCHOOL, type DemoAccount } from "../src/lib/demo-accounts.js";
 
 const prisma = new PrismaClient();
 
-// ---- Demo credentials ----
 const DEMO = {
-  schoolName: "Greenwood High",
-  schoolSlug: "greenwood-high",
+  schoolName: DEMO_SCHOOL.name,
+  schoolSlug: DEMO_SCHOOL.slug,
   cohortName: "2026 Cohort",
   teamName: "Team Alpha",
-  admin: { name: "School Admin", username: "admin", password: "admin123" },
-  teacher: { name: "Ms. Patel", username: "teacher", password: "teacher123" },
-  student1: { name: "Aarav Sharma", username: "student1", password: "student123" },
-  student2: { name: "Diya Verma", username: "student2", password: "student123" },
+  // Extra student account (beyond the three core demo logins).
+  student2: { name: "Diya Verma", username: "student2", email: "student2@bizbloom.demo", password: "student123", role: "STUDENT" as const },
 } as const;
+
+async function upsertDemoUser(schoolId: string, account: DemoAccount) {
+  return prisma.user.upsert({
+    where: { schoolId_username: { schoolId, username: account.username } },
+    // Keep the demo email in sync on reruns (e.g. after the email
+    // backfill migration assigned username@pending.invalid).
+    update: { email: account.email },
+    create: {
+      schoolId,
+      name: account.name,
+      username: account.username,
+      email: account.email,
+      passwordHash: hashPassword(account.password),
+      role: account.role,
+    },
+  });
+}
 
 async function main() {
   // School
@@ -40,56 +61,13 @@ async function main() {
     create: { name: DEMO.schoolName, slug: DEMO.schoolSlug },
   });
 
-  // Admin
-  await prisma.user.upsert({
-    where: { schoolId_username: { schoolId: school.id, username: DEMO.admin.username } },
-    update: {},
-    create: {
-      schoolId: school.id,
-      name: DEMO.admin.name,
-      username: DEMO.admin.username,
-      passwordHash: hashPassword(DEMO.admin.password),
-      role: "ADMIN",
-    },
-  });
-
-  // Teacher
-  const teacher = await prisma.user.upsert({
-    where: { schoolId_username: { schoolId: school.id, username: DEMO.teacher.username } },
-    update: {},
-    create: {
-      schoolId: school.id,
-      name: DEMO.teacher.name,
-      username: DEMO.teacher.username,
-      passwordHash: hashPassword(DEMO.teacher.password),
-      role: "TEACHER",
-    },
-  });
-
-  // Students
-  const student1 = await prisma.user.upsert({
-    where: { schoolId_username: { schoolId: school.id, username: DEMO.student1.username } },
-    update: {},
-    create: {
-      schoolId: school.id,
-      name: DEMO.student1.name,
-      username: DEMO.student1.username,
-      passwordHash: hashPassword(DEMO.student1.password),
-      role: "STUDENT",
-    },
-  });
-
-  const student2 = await prisma.user.upsert({
-    where: { schoolId_username: { schoolId: school.id, username: DEMO.student2.username } },
-    update: {},
-    create: {
-      schoolId: school.id,
-      name: DEMO.student2.name,
-      username: DEMO.student2.username,
-      passwordHash: hashPassword(DEMO.student2.password),
-      role: "STUDENT",
-    },
-  });
+  const created: Record<string, { id: string }> = {};
+  for (const account of DEMO_ACCOUNTS) {
+    const user = await upsertDemoUser(school.id, account);
+    created[account.role] = user;
+  }
+  const student1 = created["STUDENT"];
+  const student2 = await upsertDemoUser(school.id, { ...DEMO.student2 });
 
   // Cohort
   const cohort = await prisma.cohort.upsert({
@@ -122,10 +100,10 @@ async function main() {
   console.log("Seed complete.");
   console.log("=".repeat(60));
   console.log("Demo School : %s (slug: %s)", school.name, school.slug);
-  console.log("Admin       : %s / %s", DEMO.admin.username, DEMO.admin.password);
-  console.log("Teacher     : %s / %s", DEMO.teacher.username, DEMO.teacher.password);
-  console.log("Student 1   : %s / %s", DEMO.student1.username, DEMO.student1.password);
-  console.log("Student 2   : %s / %s", DEMO.student2.username, DEMO.student2.password);
+  for (const account of DEMO_ACCOUNTS) {
+    console.log("%-10s : %s / %s", account.role, account.email, account.password);
+  }
+  console.log("Student 2   : %s / %s", DEMO.student2.email, DEMO.student2.password);
   console.log("Cohort      : %s", cohort.name);
   console.log("Team        : %s", team.name);
   console.log("=".repeat(60));

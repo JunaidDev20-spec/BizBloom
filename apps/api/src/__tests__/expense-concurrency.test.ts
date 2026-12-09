@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
 import request from "supertest";
 import app from "../app.js";
+import { findDemoAccount } from "../lib/demo-accounts.js";
+import { emailFor } from "./helpers.js";
+
 import prisma from "../lib/prisma.js";
 
 describe("expense concurrency", () => {
@@ -12,7 +15,7 @@ describe("expense concurrency", () => {
   let schoolId: string;
 
   beforeAll(async () => {
-    const t = await request(app).post("/api/auth/login").set("Idempotency-Key", "setup-" + Math.random()).send({ username: "teacher", password: "teacher123" });
+    const t = await request(app).post("/api/auth/login").set("Idempotency-Key", "setup-" + Math.random()).send({ email: findDemoAccount("TEACHER")!.email, password: findDemoAccount("TEACHER")!.password });
     teacherToken = t.body.data.token;
     schoolId = t.body.data.user.schoolId;
     const cRes = await request(app).post("/api/cohorts").set("Authorization", `Bearer ${teacherToken}`).set("Idempotency-Key", "c-" + Math.random()).send({ name: "ExpConc " + Date.now() });
@@ -20,7 +23,8 @@ describe("expense concurrency", () => {
     const tRes = await request(app).post(`/api/cohorts/${cohortId}/teams`).set("Authorization", `Bearer ${teacherToken}`).set("Idempotency-Key", "t-" + Math.random()).send({ name: "ExpTeam" });
     teamId = tRes.body.data.id;
     const invRes = await request(app).post(`/api/cohorts/${cohortId}/invitations`).set("Authorization", `Bearer ${teacherToken}`).set("Idempotency-Key", "inv-" + Math.random()).send({ teamId, expiresInHours: 72 });
-    const regRes = await request(app).post("/api/auth/register-student").set("Idempotency-Key", "reg-" + Math.random()).send({ invitationToken: invRes.body.data.token, name: "Exp Student", username: "expconc_" + Date.now(), password: "password123" });
+    const regRes = await request(app).post("/api/auth/register-student").set("Idempotency-Key", "reg-" + Math.random()).send({ invitationToken: invRes.body.data.token, name: "Exp Student", username: "expconc_" + Date.now(),
+      email: emailFor("expconc_" + Date.now()), password: "password123" });
     studentToken = regRes.body.data.token;
     const bRes = await request(app).post("/api/businesses").set("Authorization", `Bearer ${studentToken}`).set("Idempotency-Key", "b-" + Math.random()).send({ teamId, name: "Exp Biz" });
     businessId = bRes.body.data.id;

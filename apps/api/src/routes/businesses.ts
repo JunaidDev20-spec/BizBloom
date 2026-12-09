@@ -9,7 +9,7 @@ import {
   createExpenseSchema,
   summaryQuerySchema,
   transactionQuerySchema,
-} from "@youthbiz/shared";
+} from "@bizbloom/shared";
 import * as businessService from "../services/business.js";
 import * as productService from "../services/product.js";
 import * as saleService from "../services/sale.js";

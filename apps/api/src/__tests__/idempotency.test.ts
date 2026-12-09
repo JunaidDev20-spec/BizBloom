@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import request from "supertest";
 import app from "../app.js";
+import { findDemoAccount } from "../lib/demo-accounts.js";
+import { emailFor } from "./helpers.js";
+
 import prisma from "../lib/prisma.js";
 import crypto from "crypto";
 
@@ -17,7 +20,7 @@ describe("idempotency wrapper", () => {
   let studentSchoolId: string;
 
   beforeAll(async () => {
-    const t = await request(app).post("/api/auth/login").set("Idempotency-Key", "setup-" + Math.random()).send({ username: "teacher", password: "teacher123" });
+    const t = await request(app).post("/api/auth/login").set("Idempotency-Key", "setup-" + Math.random()).send({ email: findDemoAccount("TEACHER")!.email, password: findDemoAccount("TEACHER")!.password });
     teacherToken = t.body.data.token;
     schoolId = t.body.data.user.schoolId;
 
@@ -28,7 +31,8 @@ describe("idempotency wrapper", () => {
 
     const invRes = await request(app).post(`/api/cohorts/${cohortId}/invitations`).set("Authorization", `Bearer ${teacherToken}`).set("Idempotency-Key", "inv-" + Math.random()).send({ teamId, expiresInHours: 72 });
     const token = invRes.body.data.token;
-    const regRes = await request(app).post("/api/auth/register-student").set("Idempotency-Key", "reg-" + Math.random()).send({ invitationToken: token, name: "Idem Student", username: "idem_" + Date.now(), password: "password123" });
+    const regRes = await request(app).post("/api/auth/register-student").set("Idempotency-Key", "reg-" + Math.random()).send({ invitationToken: token, name: "Idem Student", username: "idem_" + Date.now(),
+      email: emailFor("idem_" + Date.now()), password: "password123" });
     studentToken = regRes.body.data.token;
     studentId = regRes.body.data.user.id;
     studentSchoolId = regRes.body.data.user.schoolId;

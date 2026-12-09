@@ -3,7 +3,8 @@ import request from "supertest";
 import app from "../app.js";
 import prisma from "../lib/prisma.js";
 import { hashPassword } from "../lib/password.js";
-import { createSecondSchool, cleanupSecondSchool } from "./helpers.js";
+import { createSecondSchool, cleanupSecondSchool, emailFor } from "./helpers.js";
+import { findDemoAccount } from "../lib/demo-accounts.js";
 
 /**
  * Integration tests for the full school-and-student-business workflow.
@@ -43,8 +44,8 @@ const created = {
   secondSchoolId: "" as string,
 };
 
-async function login(username: string, password: string): Promise<{ token: string; schoolId: string }> {
-  const res = await request(app).post("/api/auth/login").set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ username, password });
+async function login(email: string, password: string): Promise<{ token: string; schoolId: string }> {
+  const res = await request(app).post("/api/auth/login").set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ email, password });
   expect(res.status).toBe(200);
   return { token: res.body.data.token, schoolId: res.body.data.user.schoolId };
 }
@@ -57,14 +58,14 @@ async function registerStudent(
 ): Promise<{ token: string; userId: string }> {
   const res = await request(app)
     .post("/api/auth/register-student")
-    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ invitationToken: token, name, username, password });
+    .set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ invitationToken: token, name, username, email: emailFor(username), password });
   expect(res.status).toBe(201);
   return { token: res.body.data.token, userId: res.body.data.user.id };
 }
 
 beforeAll(async () => {
   // Login as the seeded teacher
-  const loginResult = await login("teacher", "teacher123");
+  const loginResult = await login(findDemoAccount("TEACHER")!.email, findDemoAccount("TEACHER")!.password);
   teacherToken = loginResult.token;
   teacherSchoolId = loginResult.schoolId;
 
@@ -194,6 +195,7 @@ it("student registers using a valid invitation", async () => {
       invitationToken,
       name: "Test Student One",
       username: "teststu" + Date.now(),
+      email: emailFor("teststu" + Date.now()),
       password: "testpass123",
     });
 
@@ -229,6 +231,7 @@ it("expired invitation is rejected", async () => {
       invitationToken: token,
       name: "Expired Student",
       username: "expiredstu" + Date.now(),
+      email: emailFor("expiredstu" + Date.now()),
       password: "expiredpass123",
     });
 
@@ -244,6 +247,7 @@ it("reused invitation is rejected", async () => {
       invitationToken, // same token as test 4
       name: "Reused Student",
       username: "reusedstu" + Date.now(),
+      email: emailFor("reusedstu" + Date.now()),
       password: "reusedpass123",
     });
 

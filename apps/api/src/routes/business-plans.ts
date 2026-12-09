@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { success, failure, paramId } from "../lib/api-response.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
-import { businessPlanInputSchema, reviewBusinessPlanSchema } from "@youthbiz/shared";
+import { businessPlanInputSchema, reviewBusinessPlanSchema } from "@bizbloom/shared";
 import * as planService from "../services/business-plan.js";
 
 const router = Router();
