@@ -169,6 +169,7 @@ model User {
   schoolId     String     @db.Uuid
   name         String
   username     String
+  email        String
   passwordHash String
   role         UserRole
   status       UserStatus @default(ACTIVE)
@@ -204,6 +205,7 @@ model User {
   guardianConsentEvents            GuardianConsentEvent[]
 
   @@unique([schoolId, username])
+  @@unique([schoolId, email])
   @@unique([id, schoolId])
   @@index([schoolId, role])
   @@index([schoolId, status])

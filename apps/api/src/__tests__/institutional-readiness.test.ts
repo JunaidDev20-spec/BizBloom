@@ -4,7 +4,7 @@ import request from "supertest";
 import app from "../app.js";
 import prisma from "../lib/prisma.js";
 import { hashPassword } from "../lib/password.js";
-import { createSecondSchool, cleanupSecondSchool } from "./helpers.js";
+import { createSecondSchool, cleanupSecondSchool, emailFor } from "./helpers.js";
 
 const YEAR = {
   name: "2026-2027 Institutional",
@@ -46,24 +46,26 @@ describe("Institutional readiness end-to-end", () => {
     second.schoolId = created.school.id;
     second.teacherId = created.teacher.id;
 
+    const adminUsername = "inst-admin-" + Date.now();
     const admin = await prisma.user.create({
       data: {
         schoolId: created.school.id,
         name: "Institutional Admin",
-        username: "inst-admin-" + Date.now(),
+        username: adminUsername,
+        email: emailFor(adminUsername),
         passwordHash: hashPassword("admin123"),
         role: "ADMIN",
       },
-      select: { id: true, username: true },
+      select: { id: true, username: true, email: true },
     });
     second.adminId = admin.id;
     second.adminUsername = admin.username;
 
-    const adminLogin = await request(app).post("/api/auth/login").send({ username: admin.username, password: "admin123" });
+    const adminLogin = await request(app).post("/api/auth/login").send({ email: admin.email, password: "admin123" });
     expect(adminLogin.status).toBe(200);
     second.adminToken = adminLogin.body.data.token;
 
-    const teacherLogin = await request(app).post("/api/auth/login").send({ username: created.teacher.username, password: "teacherB123" });
+    const teacherLogin = await request(app).post("/api/auth/login").send({ email: created.teacher.email, password: "teacherB123" });
     expect(teacherLogin.status).toBe(200);
     second.teacherToken = teacherLogin.body.data.token;
 
@@ -126,6 +128,7 @@ describe("Institutional readiness end-to-end", () => {
       invitationToken: token,
       name: "Institutional Student",
       username: second.studentUsername,
+      email: emailFor(second.studentUsername),
       password: "student123",
     });
     expect(register.status).toBe(201);
@@ -279,17 +282,19 @@ describe("Institutional readiness end-to-end", () => {
     expect(studentDashboard.status).toBe(403);
 
     other = await createSecondSchool();
+    const otherAdminUsername = "other-admin-" + Date.now();
     const otherAdmin = await prisma.user.create({
       data: {
         schoolId: other.school.id,
         name: "Other Admin",
-        username: "other-admin-" + Date.now(),
+        username: otherAdminUsername,
+        email: emailFor(otherAdminUsername),
         passwordHash: hashPassword("admin123"),
         role: "ADMIN",
       },
-      select: { id: true, username: true },
+      select: { id: true, username: true, email: true },
     });
-    const otherLogin = await request(app).post("/api/auth/login").send({ username: otherAdmin.username, password: "admin123" });
+    const otherLogin = await request(app).post("/api/auth/login").send({ email: otherAdmin.email, password: "admin123" });
     expect(otherLogin.status).toBe(200);
 
     const crossSchool = await request(app)

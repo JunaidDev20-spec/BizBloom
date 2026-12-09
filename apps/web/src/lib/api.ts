@@ -76,7 +76,7 @@ async function request<T>(
 }
 
 export const api = {
-  get: <T>(path: string) => request<T>(path, { method: "GET" }),
+  get: <T>(path: string, init: RequestInit = {}) => request<T>(path, { method: "GET", ...init }),
   post: <T>(path: string, body?: unknown, idempotencyKey?: string) =>
     request<T>(path, { method: "POST", body: body ? JSON.stringify(body) : undefined, idempotencyKey }),
   patch: <T>(path: string, body?: unknown, idempotencyKey?: string) =>

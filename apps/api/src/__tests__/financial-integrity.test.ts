@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import request from "supertest";
 import app from "../app.js";
 import prisma from "../lib/prisma.js";
-import { createSecondSchool, cleanupSecondSchool } from "./helpers.js";
+import { createSecondSchool, cleanupSecondSchool, emailFor } from "./helpers.js";
 
 describe("financial integrity", () => {
   let secondSchoolId: string;
@@ -20,7 +20,7 @@ describe("financial integrity", () => {
     secondSchoolId = second.school.id;
 
     const login = await request(app).post("/api/auth/login").send({
-      username: second.teacher.username,
+      email: second.teacher.email,
       password: "teacherB123",
     });
     teacherToken = login.body.data.token;
@@ -37,6 +37,7 @@ describe("financial integrity", () => {
       invitationToken: invitation.body.data.token,
       name: "Integrity Student",
       username: "integrity_" + Date.now(),
+      email: emailFor("integrity_" + Date.now()),
       password: "integrity123",
     });
     studentToken = registration.body.data.token;

@@ -10,7 +10,7 @@ import {
   assignTeacherSchema,
   enrollStudentSchema,
   createProgramInvitationSchema,
-} from "@youthbiz/shared";
+} from "@bizbloom/shared";
 import * as academicYearService from "../services/academic-year.js";
 import * as programService from "../services/program.js";
 import * as planService from "../services/business-plan.js";

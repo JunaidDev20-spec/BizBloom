@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { success, failure, paramId } from "../lib/api-response.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
-import { suspendBusinessSchema } from "@youthbiz/shared";
+import { suspendBusinessSchema } from "@bizbloom/shared";
 import * as businessService from "../services/business.js";
 import * as auditService from "../services/audit.js";
 import * as idempotencyService from "../services/idempotency.js";

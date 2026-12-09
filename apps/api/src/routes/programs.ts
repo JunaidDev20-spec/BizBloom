@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { success, failure, paramId } from "../lib/api-response.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
-import { createProgramInvitationSchema } from "@youthbiz/shared";
+import { createProgramInvitationSchema } from "@bizbloom/shared";
 import * as programService from "../services/program.js";
 
 const router = Router();

@@ -1,0 +1,1 @@
+CREATE INDEX "GuardianConsent_programId_studentId_idx" ON "GuardianConsent"("programId", "studentId");

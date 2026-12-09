@@ -3,6 +3,7 @@ import { createContext } from "react";
 export interface AuthUser {
   id: string;
   username: string;
+  email: string;
   name: string;
   role: "ADMIN" | "TEACHER" | "STUDENT";
   schoolId: string;
@@ -13,7 +14,7 @@ export interface AuthUser {
 export interface AuthState {
   user: AuthUser | null;
   loading: boolean;
-  login: (username: string, password: string) => Promise<AuthUser>;
+  login: (email: string, password: string) => Promise<AuthUser>;
   logout: () => void;
   refresh: () => Promise<void>;
 }

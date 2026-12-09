@@ -2,7 +2,8 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import request from "supertest";
 import app from "../app.js";
 import prisma from "../lib/prisma.js";
-import { createSecondSchool, cleanupSecondSchool } from "./helpers.js";
+import { createSecondSchool, cleanupSecondSchool, emailFor } from "./helpers.js";
+import { findDemoAccount } from "../lib/demo-accounts.js";
 
 /**
  * Teacher-controlled business suspension tests.
@@ -65,11 +66,11 @@ function key(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-async function login(username: string, password: string) {
+async function login(email: string, password: string) {
   const res = await request(app)
     .post("/api/auth/login")
     .set("Idempotency-Key", key("login"))
-    .send({ username, password });
+    .send({ email, password });
   expect(res.status).toBe(200);
   return { token: res.body.data.token as string, schoolId: res.body.data.user.schoolId as string };
 }
@@ -86,7 +87,7 @@ async function createStudent(teamId: string, name: string, username: string) {
   const reg = await request(app)
     .post("/api/auth/register-student")
     .set("Idempotency-Key", key("reg"))
-    .send({ invitationToken: inv.body.data.token, name, username, password: "suspension123" });
+    .send({ invitationToken: inv.body.data.token, name, username, email: emailFor(username), password: "suspension123" });
   expect(reg.status).toBe(201);
   created.users.push(reg.body.data.user.id);
   return { token: reg.body.data.token as string, id: reg.body.data.user.id as string };
@@ -225,7 +226,7 @@ async function addExpense(scenario: Scenario): Promise<string> {
 }
 
 beforeAll(async () => {
-  const teacher = await login("teacher", "teacher123");
+  const teacher = await login(findDemoAccount("TEACHER")!.email, findDemoAccount("TEACHER")!.password);
   teacherToken = teacher.token;
   schoolId = teacher.schoolId;
 
@@ -237,7 +238,7 @@ beforeAll(async () => {
 
   secondSchool = await createSecondSchool();
   created.secondSchoolId = secondSchool.school.id;
-  const teacherB = await login(secondSchool.teacher.username, "teacherB123");
+  const teacherB = await login(secondSchool.teacher.email, "teacherB123");
   teacherBToken = teacherB.token;
 
   const cohortRes = await post("/api/cohorts", teacherToken, { name: `Suspension Cohort ${Date.now()}` }, "cohort");

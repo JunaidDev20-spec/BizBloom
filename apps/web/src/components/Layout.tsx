@@ -81,16 +81,16 @@ function SidebarHeader({
           "flex items-center gap-2.5 min-w-0 transition-opacity hover:opacity-80",
           collapsed && "justify-center w-full",
         )}
-        aria-label="YouthBiz home"
+        aria-label="BizBloom home"
         end
       >
         {/* Logo mark */}
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white font-bold text-sm shadow-sm border border-white/10">
-          Y
+          B
         </div>
         {!collapsed && (
           <span className="text-[15px] font-semibold text-white tracking-tight truncate">
-            YouthBiz
+            BizBloom
           </span>
         )}
       </NavLink>
@@ -397,7 +397,7 @@ function MobileDrawer({
       )}
     >
       <div className="flex h-[52px] items-center justify-between px-4 border-b border-border-light">
-        <span className="text-[15px] font-semibold text-text-primary">YouthBiz</span>
+        <span className="text-[15px] font-semibold text-text-primary">BizBloom</span>
         <button
           onClick={onClose}
           className="p-1.5 rounded-md text-text-muted hover:bg-surface-100 transition-colors"

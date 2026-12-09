@@ -26,6 +26,10 @@ export const env = {
   JWT_EXPIRES_IN: process.env["JWT_EXPIRES_IN"] ?? "24h",
   PORT: parseInt(process.env["PORT"] ?? "5000", 10),
   NODE_ENV: process.env["NODE_ENV"] ?? "development",
+  // When "true" AND the server is not running in production, the
+  // /api/auth/demo-credentials endpoint is enabled so the login page
+  // can offer the Testing section with demo-account autofill.
+  DEMO_LOGIN_PANEL: process.env["DEMO_LOGIN_PANEL"] === "true" && process.env["NODE_ENV"] !== "production",
 } as const;
 
 if (env.JWT_SECRET.length < 32) {

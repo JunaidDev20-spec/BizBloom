@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { success, failure, paramId } from "../lib/api-response.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
-import { addTeamMemberSchema } from "@youthbiz/shared";
+import { addTeamMemberSchema } from "@bizbloom/shared";
 import * as teamService from "../services/team.js";
 import * as cohortService from "../services/cohort.js";
 

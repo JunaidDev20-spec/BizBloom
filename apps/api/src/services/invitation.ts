@@ -105,6 +105,7 @@ export async function registerStudent(input: {
   invitationToken: string;
   name: string;
   username: string;
+  email: string;
   password: string;
 }) {
   const tokenHash = hashToken(input.invitationToken);
@@ -140,15 +141,26 @@ export async function registerStudent(input: {
       });
       if (existing) throw conflict("Username already taken in this school");
 
+      const existingEmail = await tx.user.findUnique({
+        where: {
+          schoolId_email: {
+            schoolId: programInvitation.schoolId,
+            email: input.email,
+          },
+        },
+      });
+      if (existingEmail) throw conflict("Email already taken in this school");
+
       const user = await tx.user.create({
         data: {
           schoolId: programInvitation.schoolId,
           name: input.name,
           username: input.username,
+          email: input.email,
           passwordHash: hashPassword(input.password),
           role: "STUDENT",
         },
-        select: { id: true, name: true, username: true, role: true, schoolId: true },
+        select: { id: true, name: true, username: true, email: true, role: true, schoolId: true },
       });
 
       const enrollment = await tx.programEnrollment.create({
@@ -224,12 +236,26 @@ export async function registerStudent(input: {
       throw conflict("Username already taken in this school");
     }
 
+    // Check email uniqueness within the school
+    const existingEmail = await tx.user.findUnique({
+      where: {
+        schoolId_email: {
+          schoolId: inv.schoolId,
+          email: input.email,
+        },
+      },
+    });
+    if (existingEmail) {
+      throw conflict("Email already taken in this school");
+    }
+
     // Create the user
     const user = await tx.user.create({
       data: {
         schoolId: inv.schoolId,
         name: input.name,
         username: input.username,
+        email: input.email,
         passwordHash: hashPassword(input.password),
         role: "STUDENT",
       },
@@ -237,6 +263,7 @@ export async function registerStudent(input: {
         id: true,
         name: true,
         username: true,
+        email: true,
         role: true,
         schoolId: true,
       },

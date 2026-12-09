@@ -2,7 +2,8 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import request from "supertest";
 import app from "../app.js";
 import prisma from "../lib/prisma.js";
-import { createSecondSchool, cleanupSecondSchool } from "./helpers.js";
+import { createSecondSchool, cleanupSecondSchool, emailFor } from "./helpers.js";
+import { findDemoAccount } from "../lib/demo-accounts.js";
 
 /**
  * Financial operations integration tests.
@@ -40,13 +41,13 @@ const created = {
   secondSchoolId: "" as string,
 };
 
-async function login(username: string, password: string) {
-  const res = await request(app).post("/api/auth/login").set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ username, password });
+async function login(email: string, password: string) {
+  const res = await request(app).post("/api/auth/login").set("Idempotency-Key", "test-" + Math.random().toString(36).slice(2)).send({ email, password });
   return { token: res.body.data.token, schoolId: res.body.data.user.schoolId };
 }
 
 beforeAll(async () => {
-  const t = await login("teacher", "teacher123");
+  const t = await login(findDemoAccount("TEACHER")!.email, findDemoAccount("TEACHER")!.password);
   teacherToken = t.token;
   schoolId = t.schoolId;
   secondSchool = await createSecondSchool();
@@ -98,6 +99,7 @@ it("setup: register students and create businesses", async () => {
     invitationToken: inv1.body.data.token,
     name: "Fin Student 1",
     username: "finstu1" + Date.now(),
+    email: emailFor("finstu1" + Date.now()),
     password: "finpass123",
   });
   studentToken = reg1.body.data.token;
@@ -111,6 +113,7 @@ it("setup: register students and create businesses", async () => {
     invitationToken: inv2.body.data.token,
     name: "Fin Student 2",
     username: "finstu2" + Date.now(),
+    email: emailFor("finstu2" + Date.now()),
     password: "finpass456",
   });
   student2Token = reg2.body.data.token;
@@ -567,6 +570,7 @@ describe("Acceptance scenario: 50 units @ ₹10, sell 35 @ ₹20, expense ₹50"
       invitationToken: invRes.body.data.token,
       name: "Acceptance Student",
       username: "accstu" + Date.now(),
+      email: emailFor("accstu" + Date.now()),
       password: "accpass123",
     });
     accStudentToken = regRes.body.data.token;

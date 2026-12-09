@@ -760,7 +760,7 @@ export default function AdminDashboard() {
                 <div>
                   <p className="text-[12px] font-semibold text-text-secondary">No recent activity</p>
                   <p className="text-[11px] text-text-muted mt-0.5">
-                    Events will appear as the school uses YouthBiz.
+                    Events will appear as the school uses BizBloom.
                   </p>
                 </div>
               </div>

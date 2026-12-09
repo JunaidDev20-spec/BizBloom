@@ -2,6 +2,16 @@ import prisma from "../lib/prisma.js";
 import { hashPassword } from "../lib/password.js";
 
 /**
+ * Deterministic email for test-created users.  Login is email-based,
+ * so every user created in tests is provisioned with
+ * `<username>@test.example` and logged in with the same address.
+ */
+export function emailFor(username: string): string {
+  return `${username}@test.example`;
+}
+
+
+/**
  * Creates a second school and users for tenant-isolation tests.
  * Returns everything the tests need.  Call cleanup() in afterAll.
  */
@@ -14,27 +24,31 @@ export async function createSecondSchool() {
     select: { id: true, slug: true, name: true },
   });
 
+  const teacherUsername = "teacher-b-" + Date.now();
   const teacher = await prisma.user.create({
     data: {
       schoolId: school.id,
       name: "Teacher B",
-      username: "teacher-b-" + Date.now(),
+      username: teacherUsername,
+      email: emailFor(teacherUsername),
       passwordHash: hashPassword("teacherB123"),
       role: "TEACHER",
     },
-    select: { id: true, username: true, schoolId: true },
+    select: { id: true, username: true, email: true, schoolId: true },
   });
 
+  const suspendedUsername = "suspended-" + Date.now();
   const suspendedStudent = await prisma.user.create({
     data: {
       schoolId: school.id,
       name: "Suspended Student",
-      username: "suspended-" + Date.now(),
+      username: suspendedUsername,
+      email: emailFor(suspendedUsername),
       passwordHash: hashPassword("suspended123"),
       role: "STUDENT",
       status: "SUSPENDED",
     },
-    select: { id: true, username: true },
+    select: { id: true, username: true, email: true },
   });
 
   return { school, teacher, suspendedStudent };

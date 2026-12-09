@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { success, failure, paramId } from "../lib/api-response.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
-import { reverseSaleSchema, createReversalRequestSchema } from "@youthbiz/shared";
+import { reverseSaleSchema, createReversalRequestSchema } from "@bizbloom/shared";
 import * as saleService from "../services/sale.js";
 import * as reversalRequestService from "../services/reversal-request.js";
 import * as idempotencyService from "../services/idempotency.js";

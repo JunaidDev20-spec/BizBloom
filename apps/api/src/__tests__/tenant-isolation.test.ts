@@ -3,6 +3,7 @@ import request from "supertest";
 import app from "../app.js";
 import prisma from "../lib/prisma.js";
 import { createSecondSchool, cleanupSecondSchool } from "./helpers.js";
+import { findDemoAccount } from "../lib/demo-accounts.js";
 
 /**
  * Tenant-isolation tests verify that:
@@ -35,14 +36,14 @@ describe("Tenant isolation", () => {
 
     // Login as teacher A
     const resA = await request(app).post("/api/auth/login").send({
-      username: "teacher",
-      password: "teacher123",
+      email: findDemoAccount("TEACHER")!.email,
+      password: findDemoAccount("TEACHER")!.password,
     });
     tokenA = resA.body.data.token;
 
     // Login as teacher B
     const resB = await request(app).post("/api/auth/login").send({
-      username: second.teacher.username,
+      email: second.teacher.email,
       password: "teacherB123",
     });
     tokenB = resB.body.data.token;
@@ -89,15 +90,14 @@ describe("Tenant isolation", () => {
   });
 
   it("login with schoolSlug scopes the lookup correctly", async () => {
-    // Teacher B's username is unique, but if schoolSlug is provided
-    // and is wrong, login should fail.
+    // If schoolSlug is provided and is wrong, login should fail.
     const res = await request(app).post("/api/auth/login").send({
-      username: "teacher",
-      password: "teacher123",
-      schoolSlug: schoolB.slug, // wrong school for this username
+      email: findDemoAccount("TEACHER")!.email,
+      password: findDemoAccount("TEACHER")!.password,
+      schoolSlug: schoolB.slug, // wrong school for this email
     });
 
-    // No user with username "teacher" exists in school B.
+    // No user with the demo teacher's email exists in school B.
     expect(res.status).toBe(401);
   });
 });

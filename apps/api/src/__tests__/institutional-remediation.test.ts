@@ -3,7 +3,7 @@ import request from "supertest";
 import app from "../app.js";
 import prisma from "../lib/prisma.js";
 import { hashPassword } from "../lib/password.js";
-import { cleanupSecondSchool } from "./helpers.js";
+import { cleanupSecondSchool, emailFor } from "./helpers.js";
 
 const YEAR = {
   name: "2026-2027 Remediation",
@@ -70,8 +70,8 @@ describe("Institutional readiness remediation", () => {
     return v;
   }
 
-  async function login(username: string, password: string) {
-    const res = await request(app).post("/api/auth/login").send({ username, password });
+  async function login(email: string, password: string) {
+    const res = await request(app).post("/api/auth/login").send({ email, password });
     expect(res.status).toBe(200);
     return res.body.data.token;
   }
@@ -83,12 +83,13 @@ describe("Institutional readiness remediation", () => {
         schoolId: get("schoolId")!,
         name: `Rem ${role} ${suffix}`,
         username,
+        email: emailFor(username),
         passwordHash: hashPassword("pass123"),
         role: role as any,
       },
-      select: { id: true, username: true },
+      select: { id: true, username: true, email: true },
     });
-    const token = await login(username, "pass123");
+    const token = await login(emailFor(username), "pass123");
     return { user, token };
   }
 
@@ -500,6 +501,7 @@ describe("Institutional readiness remediation", () => {
         invitationToken: token,
         name: "Registration Student",
         username,
+        email: emailFor(username),
         password: "student123",
       });
       expect(register.status).toBe(201);
@@ -537,6 +539,7 @@ describe("Institutional readiness remediation", () => {
         invitationToken: invite.body.data.token,
         name: "Expired Student",
         username: "expired_" + Date.now(),
+        email: emailFor("expired_" + Date.now()),
         password: "student123",
       });
       expect(register.status).toBe(403);
@@ -555,6 +558,7 @@ describe("Institutional readiness remediation", () => {
         invitationToken: token,
         name: "Redeemed Student",
         username,
+        email: emailFor(username),
         password: "student123",
       });
       expect(register1.status).toBe(201);
@@ -563,6 +567,7 @@ describe("Institutional readiness remediation", () => {
         invitationToken: token,
         name: "Redeemed Student 2",
         username: "redeemed2_" + Date.now(),
+        email: emailFor("redeemed2_" + Date.now()),
         password: "student123",
       });
       expect(register2.status).toBe(409);
@@ -577,6 +582,7 @@ describe("Institutional readiness remediation", () => {
         invitationToken: "invalidtoken123",
         name: "Invalid Student",
         username: "invalid_" + Date.now(),
+        email: emailFor("invalid_" + Date.now()),
         password: "student123",
       });
       expect(register.status).toBe(400);
@@ -589,17 +595,19 @@ describe("Institutional readiness remediation", () => {
       });
       otherSchoolId = otherSchool.id;
 
+      const otherAdminUsername = "other-rem-admin-" + Date.now();
       const otherAdmin = await prisma.user.create({
         data: {
           schoolId: otherSchool.id,
           name: "Other Admin",
-          username: "other-rem-admin-" + Date.now(),
+          username: otherAdminUsername,
+          email: emailFor(otherAdminUsername),
           passwordHash: hashPassword("admin123"),
           role: "ADMIN",
         },
-        select: { id: true, username: true },
+        select: { id: true, username: true, email: true },
       });
-      const otherLogin = await request(app).post("/api/auth/login").send({ username: otherAdmin.username, password: "admin123" });
+      const otherLogin = await request(app).post("/api/auth/login").send({ email: otherAdmin.email, password: "admin123" });
       expect(otherLogin.status).toBe(200);
 
       const crossSchool = await request(app)

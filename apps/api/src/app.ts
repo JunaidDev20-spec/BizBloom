@@ -28,7 +28,7 @@ app.get("/health", (_req, res) => {
   res.status(200).json({
     success: true,
     data: {
-      message: "YouthBiz API is running",
+      message: "BizBloom API is running",
       timestamp: new Date().toISOString(),
     },
   });

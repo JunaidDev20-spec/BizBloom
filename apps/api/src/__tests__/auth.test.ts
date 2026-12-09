@@ -3,31 +3,52 @@ import request from "supertest";
 import app from "../app.js";
 import prisma from "../lib/prisma.js";
 import { hashPassword } from "../lib/password.js";
-import { createSecondSchool, cleanupSecondSchool } from "./helpers.js";
+import { createSecondSchool, cleanupSecondSchool, emailFor } from "./helpers.js";
+import { DEMO_ACCOUNTS, findDemoAccount } from "../lib/demo-accounts.js";
 
-const DEMO = {
-  username: "teacher",
-  password: "teacher123",
-};
+const teacherDemo = findDemoAccount("TEACHER")!;
+const adminDemo = findDemoAccount("ADMIN")!;
+const studentDemo = findDemoAccount("STUDENT")!;
 
 describe("POST /api/auth/login", () => {
-  it("returns a token and user on valid credentials", async () => {
+  it("returns a token and user on valid teacher email/password", async () => {
     const res = await request(app).post("/api/auth/login").send({
-      username: DEMO.username,
-      password: DEMO.password,
+      email: teacherDemo.email,
+      password: teacherDemo.password,
     });
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.data.token).toBeTypeOf("string");
-    expect(res.body.data.user.username).toBe(DEMO.username);
+    expect(res.body.data.user.email).toBe(teacherDemo.email);
+    expect(res.body.data.user.username).toBe(teacherDemo.username);
     expect(res.body.data.user.role).toBe("TEACHER");
     expect(res.body.data.user).not.toHaveProperty("passwordHash");
   });
 
+  it("returns a token and user on valid admin email/password", async () => {
+    const res = await request(app).post("/api/auth/login").send({
+      email: adminDemo.email,
+      password: adminDemo.password,
+    });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.user.role).toBe("ADMIN");
+  });
+
+  it("returns a token and user on valid student email/password", async () => {
+    const res = await request(app).post("/api/auth/login").send({
+      email: studentDemo.email,
+      password: studentDemo.password,
+    });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.user.role).toBe("STUDENT");
+  });
+
   it("returns 401 on wrong password", async () => {
     const res = await request(app).post("/api/auth/login").send({
-      username: DEMO.username,
+      email: teacherDemo.email,
       password: "wrong-password",
     });
 
@@ -35,9 +56,9 @@ describe("POST /api/auth/login", () => {
     expect(res.body.success).toBe(false);
   });
 
-  it("returns 401 on non-existent username", async () => {
+  it("returns 401 on non-existent email", async () => {
     const res = await request(app).post("/api/auth/login").send({
-      username: "no-such-user",
+      email: "no-such-user@test.example",
       password: "anything",
     });
 
@@ -45,11 +66,21 @@ describe("POST /api/auth/login", () => {
     expect(res.body.success).toBe(false);
   });
 
+  it("returns 400 on a malformed email address", async () => {
+    const res = await request(app).post("/api/auth/login").send({
+      email: "not-an-email",
+      password: "somepass123",
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+  });
+
   it("rejects a suspended account with 403", async () => {
     const second = await createSecondSchool();
     try {
       const res = await request(app).post("/api/auth/login").send({
-        username: second.suspendedStudent.username,
+        email: second.suspendedStudent.email,
         password: "suspended123",
       });
 
@@ -63,19 +94,21 @@ describe("POST /api/auth/login", () => {
   it("rejects a token after the user is suspended", async () => {
     const second = await createSecondSchool();
     try {
+      const username = "active_" + Date.now();
       const active = await prisma.user.create({
         data: {
           schoolId: second.school.id,
           name: "Active Student",
-          username: "active_" + Date.now(),
+          username,
+          email: emailFor(username),
           passwordHash: hashPassword("active123"),
           role: "STUDENT",
         },
-        select: { id: true, username: true },
+        select: { id: true, username: true, email: true },
       });
 
       const login = await request(app).post("/api/auth/login").send({
-        username: active.username,
+        email: active.email,
         password: "active123",
       });
       expect(login.status).toBe(200);
@@ -94,10 +127,29 @@ describe("POST /api/auth/login", () => {
     }
   });
 
-  it("rejects malformed payloads with 400", async () => {
+  it("rejects missing credentials with 400", async () => {
     const res = await request(app).post("/api/auth/login").send({
-      username: "",
+      email: "",
       password: "",
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+  });
+
+  it("rejects a body without an email field with 400", async () => {
+    const res = await request(app).post("/api/auth/login").send({
+      password: "somepass123",
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+  });
+
+  it("does not accept a username in place of an email", async () => {
+    const res = await request(app).post("/api/auth/login").send({
+      email: teacherDemo.username,
+      password: teacherDemo.password,
     });
 
     expect(res.status).toBe(400);
@@ -109,7 +161,10 @@ describe("GET /api/auth/me", () => {
   let token: string;
 
   beforeAll(async () => {
-    const res = await request(app).post("/api/auth/login").send(DEMO);
+    const res = await request(app).post("/api/auth/login").send({
+      email: teacherDemo.email,
+      password: teacherDemo.password,
+    });
     token = res.body.data.token;
   });
 
@@ -120,7 +175,7 @@ describe("GET /api/auth/me", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
-    expect(res.body.data.username).toBe(DEMO.username);
+    expect(res.body.data.email).toBe(teacherDemo.email);
     expect(res.body.data).not.toHaveProperty("passwordHash");
   });
 
@@ -141,9 +196,43 @@ describe("GET /api/auth/me", () => {
   });
 });
 
+describe("GET /api/auth/demo-credentials", () => {
+  it("returns the demo accounts when the panel is enabled", async () => {
+    const res = await request(app).get("/api/auth/demo-credentials");
+
+    // The dev .env sets DEMO_LOGIN_PANEL=true, so the endpoint must
+    // expose the three demo accounts (email + password for autofill).
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data).toHaveLength(DEMO_ACCOUNTS.length);
+    for (const account of DEMO_ACCOUNTS) {
+      const entry = res.body.data.find((d: { role: string }) => d.role === account.role);
+      expect(entry.email).toBe(account.email);
+      expect(entry.password).toBe(account.password);
+    }
+  });
+
+  it("each returned demo account can actually authenticate", async () => {
+    const res = await request(app).get("/api/auth/demo-credentials");
+    expect(res.status).toBe(200);
+
+    for (const entry of res.body.data) {
+      const login = await request(app).post("/api/auth/login").send({
+        email: entry.email,
+        password: entry.password,
+      });
+      expect(login.status).toBe(200);
+      expect(login.body.data.user.role).toBe(entry.role);
+    }
+  });
+});
+
 describe("POST /api/auth/logout", () => {
   it("returns success with a valid token", async () => {
-    const login = await request(app).post("/api/auth/login").send(DEMO);
+    const login = await request(app).post("/api/auth/login").send({
+      email: teacherDemo.email,
+      password: teacherDemo.password,
+    });
     const res = await request(app)
       .post("/api/auth/logout")
       .set("Authorization", `Bearer ${login.body.data.token}`);

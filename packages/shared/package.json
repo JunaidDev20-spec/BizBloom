@@ -1,7 +1,7 @@
 {
-  "name": "@youthbiz/shared",
+  "name": "@bizbloom/shared",
   "version": "1.0.0",
-  "description": "Shared Zod schemas and TypeScript types for YouthBiz",
+  "description": "Shared Zod schemas and TypeScript types for BizBloom",
   "type": "module",
   "exports": {
     ".": {

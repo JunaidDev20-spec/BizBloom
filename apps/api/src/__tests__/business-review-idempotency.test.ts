@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import request from "supertest";
 import app from "../app.js";
 import prisma from "../lib/prisma.js";
-import { createSecondSchool, cleanupSecondSchool } from "./helpers.js";
+import { createSecondSchool, cleanupSecondSchool, emailFor } from "./helpers.js";
 
 interface PendingScenario {
   businessId: string;
@@ -40,6 +40,7 @@ async function createPendingBusiness(label: string): Promise<PendingScenario> {
       invitationToken: invRes.body.data.token,
       name: `${label} Student`,
       username: `${label.replace(/[^a-z0-9]/gi, "").toLowerCase()}${Date.now()}${Math.random().toString(36).slice(2, 6)}`,
+      email: emailFor(`${label.replace(/[^a-z0-9]/gi, "").toLowerCase()}${Date.now()}${Math.random().toString(36).slice(2, 6)}`),
       password: "review123",
     });
   expect(regRes.status).toBe(201);
@@ -58,7 +59,7 @@ beforeAll(async () => {
   secondSchoolId = second.school.id;
 
   const login = await request(app).post("/api/auth/login").send({
-    username: second.teacher.username,
+    email: second.teacher.email,
     password: "teacherB123",
   });
   expect(login.status).toBe(200);
