@@ -54,7 +54,7 @@ export function ThemeToggle({ className = "", size = "md" }: ThemeToggleProps) {
         "text-text-muted",
         "hover:text-text-primary hover:bg-surface-100",
         "active:scale-90",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2EC897]",
         className,
       )}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}

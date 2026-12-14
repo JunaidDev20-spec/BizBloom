@@ -68,7 +68,7 @@ function DonutChart({
         <circle
           cx={c} cy={c} r={r}
           fill="none"
-          stroke="var(--color-brand-500)"
+          stroke="var(--color-bb-mint)"
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={circ}
@@ -411,7 +411,7 @@ export default function AdminDashboard() {
   const totalPlans = data.plans.draft + data.plans.submitted + data.plans.changesRequested;
 
   const planSegments = [
-    { label: "To review",    value: data.plans.submitted,          color: "var(--color-brand-500)" },
+    { label: "To review",    value: data.plans.submitted,          color: "var(--color-bb-mint)" },
     { label: "Changes req.", value: data.plans.changesRequested,    color: "var(--color-warning-500)" },
     { label: "Draft",        value: data.plans.draft,              color: "var(--color-surface-300)" },
   ];
@@ -708,7 +708,7 @@ export default function AdminDashboard() {
                       value={data.approvedActiveBusinesses}
                     />
                     <LegendRow
-                      color="var(--color-brand-400)"
+                      color="var(--color-bb-mint)"
                       label="Not yet approved"
                       value={unapprovedBusinesses}
                     />
