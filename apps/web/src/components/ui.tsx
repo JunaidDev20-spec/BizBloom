@@ -120,8 +120,9 @@ interface IconProps {
   size?: number;
   className?: string;
   title?: string;
+  style?: React.CSSProperties;
 }
-export function Icon({ name, path, size = 18, className = "", title }: IconProps) {
+export function Icon({ name, path, size = 18, className = "", title, style }: IconProps) {
   const d = path ?? (name ? ICONS[name] : undefined);
   if (!d) return null;
   return (
@@ -137,6 +138,7 @@ export function Icon({ name, path, size = 18, className = "", title }: IconProps
       strokeWidth="1.5"
       aria-hidden={title ? undefined : true}
       role={title ? "img" : undefined}
+      style={style}
     >
       {title ? <title>{title}</title> : null}
       <path d={d} />
@@ -157,11 +159,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ variant = "primary", size = "md", className = "", disabled, children, ...props }, ref) => {
     const base = "inline-flex items-center justify-center rounded-lg font-medium transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.97]";
     const variants: Record<string, string> = {
-      primary:   "bg-brand-600 text-white hover:bg-brand-500 active:bg-brand-700 focus-visible:ring-brand-400 shadow-sm",
-      secondary: "bg-surface-100 text-text-secondary hover:bg-surface-200 active:bg-surface-300 focus-visible:ring-brand-400 border border-border-light",
-      outline:   "border border-border-medium text-text-secondary bg-surface hover:bg-surface-50 active:bg-surface-100 focus-visible:ring-brand-400",
+      primary:   "bg-[#165F4A] text-white hover:bg-[#1a7a5e] active:bg-[#0d4535] focus-visible:ring-[#2EC897] shadow-sm",
+      secondary: "bg-surface-100 text-text-secondary hover:bg-surface-200 active:bg-surface-300 focus-visible:ring-[#2EC897] border border-border-light",
+      outline:   "border border-border-medium text-text-secondary bg-surface hover:bg-surface-50 active:bg-surface-100 focus-visible:ring-[#2EC897]",
       danger:    "bg-danger-600 text-white hover:bg-danger-500 active:bg-danger-700 focus-visible:ring-danger-400 shadow-sm",
-      ghost:     "text-text-muted hover:text-text-primary hover:bg-surface-100 active:bg-surface-200 focus-visible:ring-brand-400",
+      ghost:     "text-text-muted hover:text-text-primary hover:bg-surface-100 active:bg-surface-200 focus-visible:ring-[#2EC897]",
       success:   "bg-success-600 text-white hover:bg-success-500 active:bg-success-700 focus-visible:ring-success-400 shadow-sm",
     };
     const sizes: Record<string, string> = {
@@ -865,7 +867,7 @@ export function Spinner({ className = "", size = "md" }: SpinnerProps) {
   const sizes = { sm: "h-5 w-5 border-2", md: "h-8 w-8 border-3", lg: "h-10 w-10 border-3" };
   return (
     <div className={cn("flex items-center justify-center", className)}>
-      <div className={`${sizes[size]} animate-spin rounded-full border-surface-200 border-t-brand-600`} />
+      <div className={`${sizes[size]} animate-spin rounded-full border-surface-200 border-t-[#165F4A]`} />
     </div>
   );
 }

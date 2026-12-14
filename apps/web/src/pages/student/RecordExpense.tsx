@@ -56,7 +56,7 @@ export default function RecordExpense() {
   };
 
   if (businessLoading)
-    return <div className="flex justify-center pt-20"><div className="h-10 w-10 animate-spin rounded-full border-3 border-surface-200 border-t-brand-600" /></div>;
+    return <div className="flex justify-center pt-20"><div className="h-10 w-10 animate-spin rounded-full border-3 border-surface-200 border-t-[#165F4A]" /></div>;
   if (businessError)
     return <div className="rounded-lg bg-danger-50 border border-danger-200 px-4 py-3 text-sm text-danger-700">{businessError}</div>;
 

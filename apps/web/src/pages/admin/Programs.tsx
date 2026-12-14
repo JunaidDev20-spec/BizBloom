@@ -176,7 +176,7 @@ export default function AdminPrograms() {
                   type="checkbox"
                   checked={requireGuardianConsent}
                   onChange={(e) => setRequireGuardianConsent(e.target.checked)}
-                  className="rounded border-border-medium text-brand-600 focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:border-brand-500"
+                  className="rounded border-border-medium text-[#165F4A] focus-visible:ring-2 focus-visible:ring-[#2EC897] focus-visible:border-[#165F4A]"
                 />
                 <label>Require guardian consent before business plan submission</label>
               </div>

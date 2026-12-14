@@ -1,17 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  /* ── Brand palette (purple) ──────────────────────────────────────────── */
-  --color-brand-50:  #f4f1fb;
-  --color-brand-100: #e8e2f8;
-  --color-brand-200: #d6c6f2;
-  --color-brand-300: #bda7e7;
-  --color-brand-400: #9c84d9;
-  --color-brand-500: #7a5cd8;
-  --color-brand-600: #5f47a8;
-  --color-brand-700: #4d3988;
-  --color-brand-800: #3f2f6d;
-  --color-brand-900: #332654;
+  /* ── Brand palette (BizBloom green) ─────────────────────────────────── */
+  --color-brand-50:  #eef7f3;
+  --color-brand-100: #d4ede4;
+  --color-brand-200: #a8dbc9;
+  --color-brand-300: #7ac8ad;
+  --color-brand-400: #3db992;
+  --color-brand-500: #2EC897;
+  --color-brand-600: #165F4A;
+  --color-brand-700: #0F4535;
+  --color-brand-800: #0B2E24;
+  --color-brand-900: #071E18;
+
+  /* ── BizBloom identity palette ───────────────────────────────────────── */
+  --color-bb-forest:    #0B2E24;
+  --color-bb-emerald:   #165F4A;
+  --color-bb-mint:      #2EC897;
+  --color-bb-ivory:     #F7F5EC;
+  --color-bb-gold:      #D9B871;
+  --color-bb-forest-80: rgba(11, 46, 36, 0.80);
+  --color-bb-forest-60: rgba(11, 46, 36, 0.60);
+  --color-bb-mint-15:   rgba(46, 200, 151, 0.15);
+  --color-bb-mint-25:   rgba(46, 200, 151, 0.25);
 
   /* ── Accent palette (pink) ───────────────────────────────────────────── */
   --color-accent-50:  #fdf4f8;
@@ -61,7 +72,7 @@
   --color-danger-700: #b91c1c;
 
   /* ── Semantic surfaces (light defaults) ──────────────────────────────── */
-  --color-bg:          #f3f0f8;
+  --color-bg:          #F7F5EC;
   --color-surface:     #ffffff;
   --color-surface-50:  #fafafa;
   --color-surface-100: #f5f5f5;
@@ -75,14 +86,14 @@
   --color-surface-900: #171717;
 
   /* ── Borders ─────────────────────────────────────────────────────────── */
-  --color-border-light:  #e8e6ee;
-  --color-border-medium: #d9d7e0;
-  --color-border-focus:  #5f47a8;
+  --color-border-light:  #e4e2d8;
+  --color-border-medium: #d3d0c5;
+  --color-border-focus:  #165F4A;
 
   /* ── Text ────────────────────────────────────────────────────────────── */
-  --color-text-primary:   #1a1824;
-  --color-text-secondary: #4a4658;
-  --color-text-muted:     #7a7488;
+  --color-text-primary:   #0B2E24;
+  --color-text-secondary: #2D4A3E;
+  --color-text-muted:     #6B8F7E;
   --color-text-inverse:   #ffffff;
 
   /* ── Typography ──────────────────────────────────────────────────────── */
@@ -160,7 +171,7 @@
    Sidebar background token
    ============================================================ */
 :root {
-  --sidebar-bg: #4b3993;
+  --sidebar-bg: #0B2E24;
 }
 
 /* ============================================================
@@ -169,46 +180,46 @@
    palette remains constant between themes.
    ============================================================ */
 [data-theme="dark"] {
-  /* Surfaces */
-  --color-bg:          #0f0e13;
-  --color-surface:     #1a1824;
-  --color-surface-50:  #1e1b2a;
-  --color-surface-100: #252233;
-  --color-surface-200: #2e2a3d;
-  --color-surface-300: #3a3550;
-  --color-surface-400: #514b68;
-  --color-surface-500: #7a7390;
-  --color-surface-600: #9e98b4;
-  --color-surface-700: #c4bdd8;
-  --color-surface-800: #ddd8ec;
-  --color-surface-900: #f0ecf8;
+  /* Surfaces — BizBloom deep forest dark */
+  --color-bg:          #071E18;
+  --color-surface:     #0F2D22;
+  --color-surface-50:  #122F25;
+  --color-surface-100: #174030;
+  --color-surface-200: #1D5040;
+  --color-surface-300: #285143;
+  --color-surface-400: #3A6B58;
+  --color-surface-500: #5A8C78;
+  --color-surface-600: #82B09A;
+  --color-surface-700: #B0CFC3;
+  --color-surface-800: #D4E8E0;
+  --color-surface-900: #EEF6F2;
 
   /* Borders */
-  --color-border-light:  #2a2638;
-  --color-border-medium: #332f42;
-  --color-border-focus:  #7a5cd8;
+  --color-border-light:  #1D3D30;
+  --color-border-medium: #285143;
+  --color-border-focus:  #2EC897;
 
   /* Text */
-  --color-text-primary:   #f0ecf8;
-  --color-text-secondary: #c4bdd8;
-  --color-text-muted:     #8a8299;
-  --color-text-inverse:   #0f0e13;
+  --color-text-primary:   #F7F5EC;
+  --color-text-secondary: #C0D1C8;
+  --color-text-muted:     #7A9E8E;
+  --color-text-inverse:   #071E18;
 
   /* Glass */
-  --glass-bg:           rgba(26, 24, 36, 0.82);
-  --glass-border:       rgba(60, 55, 80, 0.5);
-  --glass-shadow:       0 2px 12px -2px rgb(0 0 0 / 0.3), 0 1px 3px -1px rgb(0 0 0 / 0.2);
-  --glass-strong-bg:    rgba(30, 27, 42, 0.92);
-  --glass-strong-border: rgba(70, 65, 95, 0.6);
+  --glass-bg:            rgba(15, 45, 34, 0.86);
+  --glass-border:        rgba(40, 81, 67, 0.55);
+  --glass-shadow:        0 2px 12px -2px rgb(0 0 0 / 0.4), 0 1px 3px -1px rgb(0 0 0 / 0.3);
+  --glass-strong-bg:     rgba(18, 56, 44, 0.94);
+  --glass-strong-border: rgba(40, 81, 67, 0.65);
 
   /* Shadows (heavier to read against dark surfaces) */
-  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.2);
-  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.3), 0 1px 2px -1px rgb(0 0 0 / 0.25);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.25);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.4);
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.25);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.35), 0 1px 2px -1px rgb(0 0 0 / 0.30);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.35), 0 2px 4px -2px rgb(0 0 0 / 0.30);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.45);
 
-  /* Sidebar slightly deeper in dark mode */
-  --sidebar-bg: #3d2f80;
+  /* Sidebar same deep forest in dark mode */
+  --sidebar-bg: #0B2E24;
 }
 
 /* Dark mode scrollbar */
@@ -231,13 +242,15 @@
 .status-bg-brand   { background-color: var(--color-brand-50);   }
 .status-bg-sky     { background-color: var(--color-sky-50);     }
 .status-bg-muted   { background-color: var(--color-surface-100);}
+.status-bg-mint    { background-color: rgba(46, 200, 151, 0.12);}
 
 [data-theme="dark"] .status-bg-success { background-color: rgb(22 163 74 / 0.15); }
 [data-theme="dark"] .status-bg-warning { background-color: rgb(217 119 6 / 0.15); }
 [data-theme="dark"] .status-bg-danger  { background-color: rgb(220 38 38 / 0.15); }
-[data-theme="dark"] .status-bg-brand   { background-color: rgb(95 71 168 / 0.2);  }
+[data-theme="dark"] .status-bg-brand   { background-color: rgb(46 200 151 / 0.18); }
 [data-theme="dark"] .status-bg-sky     { background-color: rgb(2 132 199 / 0.15); }
 [data-theme="dark"] .status-bg-muted   { background-color: var(--color-surface-200); }
+[data-theme="dark"] .status-bg-mint    { background-color: rgba(46, 200, 151, 0.18); }
 
 /* ============================================================
    Base reset + font

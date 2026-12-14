@@ -3,6 +3,7 @@ import { useAuth } from "../lib/useAuth.ts";
 import type { AuthUser } from "../lib/auth-context.ts";
 import { Avatar, Icon } from "./ui.tsx";
 import { ThemeToggle } from "./ThemeToggle.tsx";
+import { BrandLogo } from "./brand/BrandLogo.tsx";
 import { cn } from "../lib/cn.ts";
 import { useState, useEffect, useMemo } from "react";
 
@@ -84,14 +85,12 @@ function SidebarHeader({
         aria-label="BizBloom home"
         end
       >
-        {/* Logo mark */}
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white font-bold text-sm shadow-sm border border-white/10">
-          B
-        </div>
-        {!collapsed && (
-          <span className="text-[15px] font-semibold text-white tracking-tight truncate">
-            BizBloom
-          </span>
+        {collapsed ? (
+          /* Mark-only when collapsed */
+          <BrandLogo variant="mark" surface="dark" size="sm" />
+        ) : (
+          /* Full logo when expanded */
+          <BrandLogo variant="full" surface="dark" size="sm" />
         )}
       </NavLink>
 
@@ -148,22 +147,22 @@ function SidebarNav({
               "group flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors duration-150 relative",
               collapsed ? "justify-center" : "",
               isActive
-                ? "bg-white/15 text-white"
-                : "text-white/65 hover:text-white hover:bg-white/10",
+                ? "bg-white/12 text-white"
+                : "text-white/60 hover:text-white hover:bg-white/8",
             )}
             aria-current={isActive ? "page" : undefined}
             title={collapsed ? item.label : undefined}
           >
-            {/* Active indicator bar */}
+            {/* Active indicator bar — mint accent */}
             {isActive && !collapsed && (
-              <span className="absolute left-0 inset-y-1.5 w-[3px] rounded-r-full bg-white/60" />
+              <span className="absolute left-0 inset-y-1.5 w-[3px] rounded-r-full" style={{ backgroundColor: "#2EC897" }} />
             )}
             <Icon
               path={item.path}
               size={16}
               className={cn(
                 "shrink-0 transition-colors duration-150",
-                isActive ? "text-white" : "text-white/65 group-hover:text-white",
+                isActive ? "text-white" : "text-white/60 group-hover:text-white",
               )}
             />
             {!collapsed && (
@@ -259,7 +258,7 @@ function TopBar({
         <Avatar
           name={user.name}
           size="sm"
-          className="bg-brand-100 text-brand-700"
+          className="shrink-0 !bg-[rgba(46,200,151,0.15)] !text-[#0B2E24]"
         />
         <span className="hidden sm:block text-[12px] font-medium text-text-secondary truncate max-w-[120px]">
           {user.name}
@@ -362,8 +361,8 @@ export function Layout() {
 
       {/* Mobile hamburger — only visible when sidebar is off-screen */}
       <button
-        className="md:hidden fixed top-3 z-40 p-2 rounded-lg text-text-muted hover:bg-surface-100 focus-visible:ring-2 focus-visible:ring-brand-400"
-        style={{ left: `${sidebarWidth + 10}px` }}
+        className="md:hidden fixed top-3 z-40 p-2 rounded-lg text-text-muted hover:bg-surface-100 focus-visible:ring-2 focus-visible:ring-offset-1"
+        style={{ left: `${sidebarWidth + 10}px`, outline: "none" }}
         onClick={() => setMobileOpen(true)}
         aria-label="Open navigation"
       >
@@ -397,7 +396,7 @@ function MobileDrawer({
       )}
     >
       <div className="flex h-[52px] items-center justify-between px-4 border-b border-border-light">
-        <span className="text-[15px] font-semibold text-text-primary">BizBloom</span>
+        <BrandLogo variant="full" surface="auto" size="sm" />
         <button
           onClick={onClose}
           className="p-1.5 rounded-md text-text-muted hover:bg-surface-100 transition-colors"
@@ -419,15 +418,16 @@ function MobileDrawer({
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors duration-150",
                 isActive
-                  ? "bg-brand-50 text-brand-700 font-semibold"
+                  ? "text-white font-semibold"
                   : "text-text-secondary hover:text-text-primary hover:bg-surface-50",
               )}
+              style={isActive ? { backgroundColor: "#165F4A" } : undefined}
               aria-current={isActive ? "page" : undefined}
             >
               <Icon
                 path={item.path}
                 size={15}
-                className={isActive ? "text-brand-600" : "text-text-muted"}
+                className={isActive ? "text-white" : "text-text-muted"}
               />
               {item.label}
             </NavLink>
