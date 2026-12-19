@@ -1,6 +1,6 @@
-# YouthBiz — Frontend Redesign Blueprint
+﻿# YouthBiz — Frontend Redesign Blueprint
 
-> **Historical document.** The product was subsequently renamed to **BizBloom**; all YouthBiz references below describe the same platform under its previous name.
+> **Historical document.** The product was subsequently renamed to **BizBloom** and later **Biznovia**; all YouthBiz references below describe the same platform under its previous name.
 
 **Prepared:** 2026-12-01  
 **Updated:** 2026-12-01 (second pass — all pages now fully inspected)  

@@ -1,7 +1,7 @@
 {
-  "name": "@bizbloom/shared",
+  "name": "@biznovia/shared",
   "version": "1.0.0",
-  "description": "Shared Zod schemas and TypeScript types for BizBloom",
+  "description": "Shared Zod schemas and TypeScript types for Biznovia",
   "type": "module",
   "exports": {
     ".": {

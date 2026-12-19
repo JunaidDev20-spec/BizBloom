@@ -1,4 +1,4 @@
-# BizBloom — Project Context
+﻿# Biznovia — Project Context
 
 > **Full technical reference:** `YOUTHBIZ_COMPREHENSIVE_TECHNICAL_AUDIT.md` (audited 2026-11-29, under the previous YouthBiz name).
 > This document is a lean working context. Do not duplicate the audit here.
@@ -7,7 +7,7 @@
 
 ## 1. Product Definition
 
-BizBloom (formerly YouthBiz) is a supervised digital platform for school entrepreneurship programs. Students design products, manage inventory, record sales and expenses, and pitch pop-up businesses. Teachers and institution admins provide oversight, governance, and approval workflows. The scope is fixed; do not redefine the business model.
+Biznovia (formerly Biznovia, originally YouthBiz) is a supervised digital platform for school entrepreneurship programs. Students design products, manage inventory, record sales and expenses, and pitch pop-up businesses. Teachers and institution admins provide oversight, governance, and approval workflows. The scope is fixed; do not redefine the business model.
 
 ---
 

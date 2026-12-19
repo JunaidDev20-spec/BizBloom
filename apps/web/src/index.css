@@ -1,7 +1,7 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 @theme {
-  /* ── Brand palette (BizBloom green) ─────────────────────────────────── */
+  /* ── Brand palette (Biznovia green) ─────────────────────────────────── */
   --color-brand-50:  #eef7f3;
   --color-brand-100: #d4ede4;
   --color-brand-200: #a8dbc9;
@@ -13,7 +13,7 @@
   --color-brand-800: #0B2E24;
   --color-brand-900: #071E18;
 
-  /* ── BizBloom identity palette ───────────────────────────────────────── */
+  /* ── Biznovia identity palette ───────────────────────────────────────── */
   --color-bb-forest:    #0B2E24;
   --color-bb-emerald:   #165F4A;
   --color-bb-mint:      #2EC897;
@@ -180,7 +180,7 @@
    palette remains constant between themes.
    ============================================================ */
 [data-theme="dark"] {
-  /* Surfaces — BizBloom deep forest dark */
+  /* Surfaces — Biznovia deep forest dark */
   --color-bg:          #071E18;
   --color-surface:     #0F2D22;
   --color-surface-50:  #122F25;

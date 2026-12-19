@@ -1,5 +1,5 @@
 /**
- * BrandLogo — single reusable BizBloom branding component.
+ * BrandLogo — single reusable Biznovia branding component.
  *
  * Usage:
  *   <BrandLogo />                        full logo, auto theme
@@ -8,7 +8,7 @@
  *   <BrandLogo size="lg" />              larger sizing
  *
  * variant:
- *   "full"  — leaf mark + "BizBloom" wordmark (default)
+ *   "full"  — leaf mark + "Biznovia" wordmark (default)
  *   "mark"  — leaf mark only (compact, e.g. collapsed sidebar)
  *
  * surface:
@@ -49,7 +49,7 @@ interface BrandLogoProps {
   surface?: LogoSurface;
   size?:    LogoSize;
   className?: string;
-  /** Override the img alt text. Defaults to "BizBloom" for full, "BizBloom logo mark" for mark. */
+  /** Override the img alt text. Defaults to "Biznovia" for full, "Biznovia logo mark" for mark. */
   alt?: string;
 }
 
@@ -117,7 +117,7 @@ export function BrandLogo({
   const markH   = MARK_HEIGHT[size];
   // The leaf-mark asset is 1774×887 — aspect ratio ≈ 2:1 — so width ≈ 2× height.
   // We display it at natural ratio by setting height and width: auto.
-  const markAlt = alt ?? (variant === "full" ? "BizBloom" : "BizBloom logo mark");
+  const markAlt = alt ?? (variant === "full" ? "Biznovia" : "Biznovia logo mark");
 
   // Wordmark colour adapts to resolved surface
   const wordmarkColor = resolvedSurface === "dark" ? "#FFFFFF" : "#0B2E24";
@@ -169,7 +169,7 @@ export function BrandLogo({
             transition:     "color 220ms ease",
           }}
         >
-          BizBloom
+          Biznovia
         </span>
       )}
     </span>

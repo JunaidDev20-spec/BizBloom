@@ -4,7 +4,7 @@ import { verifyPassword } from "../lib/password.js";
 import { signToken } from "../lib/jwt.js";
 import { success, failure } from "../lib/api-response.js";
 import { requireAuth } from "../middleware/auth.js";
-import { loginSchema, registerStudentSchema } from "@bizbloom/shared";
+import { loginSchema, registerStudentSchema } from "@biznovia/shared";
 import * as invitationService from "../services/invitation.js";
 import { HttpError } from "../lib/errors.js";
 import { env } from "../lib/env.js";

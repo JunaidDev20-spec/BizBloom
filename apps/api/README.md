@@ -1,6 +1,6 @@
-# BizBloom — API
+# Biznovia — API
 
-The BizBloom backend: an Express 5 + TypeScript API with Prisma 6 on PostgreSQL, providing authentication (email + password, JWT), institutional workflows, and the financial subsystem (inventory, sales, expenses, reversals) for the BizBloom school entrepreneurship platform.
+The Biznovia backend: an Express 5 + TypeScript API with Prisma 6 on PostgreSQL, providing authentication (email + password, JWT), institutional workflows, and the financial subsystem (inventory, sales, expenses, reversals) for the Biznovia school entrepreneurship platform.
 
 ## Development
 
@@ -22,4 +22,4 @@ pnpm dev               # tsx watch on http://localhost:5000
 
 ## Shared package
 
-Zod schemas and types live in `@bizbloom/shared` (`packages/shared`).
+Zod schemas and types live in `@biznovia/shared` (`packages/shared`).

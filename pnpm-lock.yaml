@@ -177,7 +177,7 @@ importers:
 
   apps/api:
     dependencies:
-      '@bizbloom/shared':
+      '@biznovia/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@prisma/client':
@@ -238,7 +238,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@bizbloom/shared':
+      '@biznovia/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       react:

@@ -1,6 +1,6 @@
-# BizBloom — Web App
+# Biznovia — Web App
 
-The BizBloom web client: a React 19 + TypeScript + Vite application providing the login experience, admin, teacher and student dashboards for the BizBloom school entrepreneurship platform.
+The Biznovia web client: a React 19 + TypeScript + Vite application providing the login experience, admin, teacher and student dashboards for the Biznovia school entrepreneurship platform.
 
 ## Development
 
