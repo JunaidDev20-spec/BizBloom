@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/useAuth.ts";
 import { api } from "../lib/api.ts";
@@ -356,7 +356,7 @@ export default function Login() {
                 letterSpacing: "-0.025em",
               }}
             >
-              Sign in to BizBloom
+              Sign in to Biznovia
             </h2>
 
             {/* Sub-heading */}
@@ -522,7 +522,7 @@ export default function Login() {
               <div className="flex items-center gap-1.5" style={{ color: "rgba(11,46,36,0.50)" }}>
                 <Icon name="shield" size={13} />
                 <span className="text-[12px]">
-                  Secure access to your BizBloom workspace.
+                  Secure access to your Biznovia workspace.
                 </span>
               </div>
               <div className="h-px flex-1" style={{ backgroundColor: "rgba(11,46,36,0.12)" }} />
@@ -548,7 +548,7 @@ export default function Login() {
               Testing
             </h2>
             <p className="mt-1 text-sm text-text-muted">
-              Explore BizBloom using the available demonstration accounts.
+              Explore Biznovia using the available demonstration accounts.
             </p>
           </div>
 

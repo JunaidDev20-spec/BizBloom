@@ -82,7 +82,7 @@ function SidebarHeader({
           "flex items-center gap-2.5 min-w-0 transition-opacity hover:opacity-80",
           collapsed && "justify-center w-full",
         )}
-        aria-label="BizBloom home"
+        aria-label="Biznovia home"
         end
       >
         {collapsed ? (

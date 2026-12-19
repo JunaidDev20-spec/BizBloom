@@ -1,5 +1,5 @@
 /**
- * BizBloom Demo Seed Script
+ * Biznovia Demo Seed Script
  *
  * Creates a demo school, admin, teacher, students, cohort, and team.
  * Safe to rerun: existing records are reused, not duplicated.
@@ -7,8 +7,8 @@
  * Emails are the login identity: every demo account is provisioned with
  * a deterministic @bizbloom.demo email address (defined once in
  * src/lib/demo-accounts.ts, shared with the dev-only demo-credentials
- * endpoint).  Existing rows that still carry a placeholder backfill
- * email (username@pending.invalid) or no longer match are updated.
+ * endpoint). These addresses are preserved for backward compatibility
+ * with any existing database records.
  *
  * Run with: pnpm --filter api db:seed
  */

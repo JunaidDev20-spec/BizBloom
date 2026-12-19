@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { success, failure, paramId } from "../lib/api-response.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
-import { stockInSchema, updateProductSchema } from "@bizbloom/shared";
+import { stockInSchema, updateProductSchema } from "@biznovia/shared";
 import * as productService from "../services/product.js";
 import * as inventoryService from "../services/inventory.js";
 import * as idempotencyService from "../services/idempotency.js";

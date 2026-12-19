@@ -28,7 +28,7 @@ app.get("/health", (_req, res) => {
   res.status(200).json({
     success: true,
     data: {
-      message: "BizBloom API is running",
+      message: "Biznovia API is running",
       timestamp: new Date().toISOString(),
     },
   });

@@ -1,5 +1,5 @@
 /**
- * Central definition of the BizBloom demonstration accounts.
+ * Central definition of the Biznovia demonstration accounts.
  *
  * These credentials exist ONLY for local development and explicitly
  * configured demonstration environments.  They are seeded into the
@@ -11,6 +11,10 @@
  *
  * They are NOT production credentials and must never be used in a
  * real deployment.
+ *
+ * NOTE: Demo email addresses use the @bizbloom.demo domain. These
+ * addresses are stored in the database and must not be changed without
+ * a corresponding database migration to update existing records.
  */
 export interface DemoAccount {
   role: "ADMIN" | "TEACHER" | "STUDENT";

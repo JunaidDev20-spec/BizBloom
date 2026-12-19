@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { success, failure, paramId } from "../lib/api-response.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
-import { createCohortSchema, createTeamBodySchema, createInvitationBodySchema } from "@bizbloom/shared";
+import { createCohortSchema, createTeamBodySchema, createInvitationBodySchema } from "@biznovia/shared";
 import * as cohortService from "../services/cohort.js";
 import * as invitationService from "../services/invitation.js";
 

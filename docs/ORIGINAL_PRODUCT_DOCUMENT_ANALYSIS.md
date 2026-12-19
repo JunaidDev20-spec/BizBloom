@@ -1,6 +1,6 @@
-# YouthBiz — Original Product Document Analysis
+﻿# YouthBiz — Original Product Document Analysis
 
-> **Historical document.** The product was subsequently renamed to **BizBloom**; all YouthBiz references below describe the same platform under its previous name.
+> **Historical document.** The product was subsequently renamed to **BizBloom** and later **Biznovia**; all YouthBiz references below describe the same platform under its previous name.
 
 **Source document:** `documentation/YouthBiz Independent Product Plan & Execution Audit.docx`
 **Document date:** 16 November 2026 (stated as "v1.0")

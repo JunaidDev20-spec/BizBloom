@@ -5,7 +5,7 @@ import {
   recordGuardianConsentSchema,
   verifyGuardianConsentSchema,
   withdrawGuardianConsentSchema,
-} from "@bizbloom/shared";
+} from "@biznovia/shared";
 import * as consentService from "../services/guardian-consent.js";
 
 const router = Router();

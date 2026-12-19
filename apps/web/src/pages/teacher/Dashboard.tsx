@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../lib/api.ts";
 import { formatDate } from "../../lib/format.ts";
@@ -115,7 +115,7 @@ function CardHead({
   );
 }
 
-// Status chip — uses BizBloom green tokens for active/pending states
+// Status chip — uses Biznovia green tokens for active/pending states
 function Chip({
   children,
   variant = "neutral",
